@@ -1,57 +1,61 @@
+import { report } from './checkout.js';
+
 // All project data, replies and progress live in this tab. No API or model calls.
 export const agents = { claude: 'Claude', codex: 'Codex', agy: 'AGY' };
 export const projects = {
-  leaf: ['叶知', 'Leafnote'],
-  menu: ['周末菜单', 'Weekend menu']
+  shop: ['Mori 商店', 'Mori Store'],
+  launch: ['冬季上新', 'Winter launch'],
+  support: ['帮助中心', 'Help center']
 };
-export const modes = {
-  evening: ['每天傍晚汇总一次', 'One evening summary'],
-  rain: ['雨天跳过阳台的植物', 'Skip balcony plants on rainy days'],
-  each: ['按每盆的时间分别提醒', 'One reminder per plant']
-};
-export const title = {
-  tone: ['写浇水提醒文案', 'Write watering reminders'],
-  code: ['实现每日浇水提醒', 'Build daily watering reminders'],
-  check: ['核对浇水周期', 'Check watering intervals'],
-  card: ['调整植物卡片', 'Refine plant cards'],
-  names: ['整理植物名称', 'Organize plant names'],
-  photo: ['压缩上传的照片', 'Compress uploaded photos'],
-  picnic: ['整理野餐清单', 'Pack for the picnic'],
-  lunch: ['写两人份午餐菜单', 'Plan lunch for two']
+const title = {
+  code: ['修复优惠码漏算税费', 'Fix missing tax on discounted orders'],
+  tests: ['验证各站点的结账金额', 'Check totals across storefronts'],
+  check: ['核对未用券订单', 'Check orders without a coupon'],
+  repro: ['复现 #412 · 法国站少收 €18', 'Reproduce #412 · €18 short in France'],
+  address: ['修复地址表单回填', 'Restore saved addresses'],
+  tracking: ['定位异常订单', 'Trace affected orders'],
+  copy: ['审核冬季系列首页文案', 'Review the winter collection headline'],
+  assets: ['导出移动端首图', 'Export the mobile hero image'],
+  release: ['检查上线条件', 'Check launch readiness'],
+  faq: ['更新优惠码说明', 'Update the coupon FAQ'],
+  mail: ['回复订单金额咨询', 'Draft a reply about the order total']
 };
 const results = {
-  check: ['薄荷每天一次，龟背竹每周一次。今天两盆都到期了。', 'Mint is due daily and monstera weekly. Both are due today.'],
-  card: ['植物名放在第一行。下面只留位置和下次浇水时间。', 'Plant name first, then location and the next watering time.'],
-  names: ['首页统一使用「薄荷」和「龟背竹」，学名收进详情。', 'Use mint and monstera on the home screen. Keep botanical names in details.'],
-  photo: ['照片在后台压缩，上传时也能继续编辑植物名。', 'Photos compress in the background so names stay editable during upload.'],
-  picnic: ['餐布、保温杯、两套餐具。沙拉酱单独装。', 'Pack a blanket, a flask and two sets of cutlery. Bring dressing separately.'],
-  lunch: ['两份蘑菇三明治，一盒橙子，一壶冰茶。', 'Two mushroom sandwiches, oranges and iced tea.']
+  repro: ['法国站，商品 €100。输入 EU10 后，税费一栏变成了 €0，结账只收了 €90。', 'France, €100 basket. Applying EU10 zeroed the tax line and left a €90 total.'],
+  address: ['返回购物车再回来，国家和邮编都能保留了。', 'The country and postcode now survive a trip back to the cart.'],
+  tracking: ['异常订单都用了优惠码，最早一笔是法国站的 #1042。', 'Every affected order used a promo code. The first was order #1042 in France.'],
+  check: ['同一件商品不用券收 €120，税费正常。问题只出在用券那条路径。', 'The same basket costs €120 without a coupon. Only the discount path skips tax.'],
+  code: ['优惠码分支提前返回了小计。我把它接回统一计税流程，法国站这笔订单从 €90 变成了 €108。', 'The promo path returned the subtotal early. It now goes through the shared tax step. The French order went from €90 to €108.'],
+  copy: ['主标题用「冬日出走」，按钮用「看新款」。小屏上标题也能排在一行。', 'Use “Winter, outside” with “Shop the collection”. The headline fits on one line on mobile.'],
+  assets: ['已按 4:5 裁出竖版，背包和肩带都留在画面里。', 'The 4:5 mobile crop keeps the backpack and straps in frame.'],
+  release: ['首页和商品页已就绪。结账问题 #412 还需要修复和测试，先保留发布草稿。', 'The home and product pages are ready. Hold publication until checkout issue #412 is fixed and verified.'],
+  faq: ['每笔订单可用一张优惠券。输入后，结账页会列出优惠金额、税费和应付总额。', 'One coupon per order. The checkout shows the discount, tax and final total separately.'],
+  mail: ['已收到你反馈的金额差异。我们正在核对订单 #1042，确认后会再发邮件。', 'Thanks for flagging the discrepancy. We’re checking order #1042 and will follow up by email.']
 };
 const steps = {
-  tone: [
-    ['读首页的植物卡片', 'Read plant cards'],
-    ['把提醒写成一句话', 'Draft a one-line reminder'],
-    ['核对植物名和数量', 'Check names and counts']
-  ],
   code: [
-    ['在独立分支准备改动', 'Prepare an isolated branch'],
-    ['接入每盆的浇水周期', 'Read watering intervals'],
-    ['生成提醒预览', 'Build a notification preview'],
-    ['检查跨天和重复提醒', 'Check midnight and duplicates']
+    ['在 fix/412-tax 复现订单 #1042', 'Reproduce order #1042 on fix/412-tax'],
+    ['找到优惠码分支的提前返回', 'Trace the early return in the promo path'],
+    ['让折后小计进入计税流程', 'Send the discounted subtotal to the tax step'],
+    ['对照修复前后的订单', 'Compare both versions of the receipt']
   ],
-  check: [['读植物清单', 'Read plant list'], ['核对下次浇水时间', 'Check next watering dates']],
-  custom: [['读任务要求', 'Read the brief'], ['整理验收要点', 'Prepare review notes']]
+  tests: [
+    ['在 test/412 建立独立用例', 'Set up independent cases on test/412'],
+    ['记录法国和德国站的预期金额', 'Record expected totals in France and Germany'],
+    ['用 EU10 和 EU20 复现差异', 'Reproduce with EU10 and EU20'],
+    ['用修复版本复跑全部用例', 'Recheck all cases against the fix']
+  ],
+  check: [['读取 #1042 的购物车', 'Read the basket for #1042'], ['去掉优惠码重新结账', 'Retry without the coupon']]
 };
-export const ask = ['给叶知加个浇水提醒，文案和实现分开做。', 'Add watering reminders. Split the writing and implementation.'];
+export const ask = ['修一下 #412，再派一个人单独验证。', 'Fix #412 and have someone independently verify it.'];
 export const approve = ['批准派活', 'Approve tasks'];
-export const accepted = ['已验收', 'Accepted'];
 export const labels = {
   running: ['正在处理', 'In progress'],
   waiting: ['待审阅', 'Review'],
   completed: ['已完成', 'Completed']
 };
-export function task(id, agent, state, project = 'leaf', name = title[id]) {
-  const plan = steps[id] || (state === 'running' ? steps.custom : []);
+export function task(id, agent, state, project = 'shop', name = title[id]) {
+  const plan = [...(steps[id] || [])];
   return {
     id, agent, state, project, name, plan, result: results[id],
     step: state === 'running' ? 0 : plan.length,
@@ -60,49 +64,43 @@ export function task(id, agent, state, project = 'leaf', name = title[id]) {
 }
 export function initial() {
   const tasks = [
-    task('card', 'claude', 'waiting'), task('check', 'agy', 'running'),
-    task('names', 'agy', 'completed'), task('photo', 'codex', 'completed'),
-    task('picnic', 'claude', 'waiting', 'menu'), task('lunch', 'codex', 'completed', 'menu')
+    task('repro', 'agy', 'waiting'), task('check', 'agy', 'running'),
+    task('tracking', 'claude', 'completed'), task('address', 'codex', 'completed'),
+    task('release', 'agy', 'waiting', 'launch'), task('copy', 'claude', 'waiting', 'launch'),
+    task('assets', 'agy', 'completed', 'launch'), task('mail', 'claude', 'waiting', 'support'),
+    task('faq', 'codex', 'completed', 'support')
   ];
   return {
-    tasks, project: 'leaf', mode: 'each', watered: new Set(), pending: false,
+    tasks, project: 'shop', pending: false, scope: new Set(),
+    selection: {country:'FR', coupon:'EU10'},
     chats: {
-      leaf: [
-        { me: ['照片上传的时候，能不能让我继续填植物名？', 'Can I type a plant name while a photo uploads?'] },
-        { id: 'photo', text: results.photo },
-        { me: ['好，首页别放太多字，常用名就够了。', 'Good. Keep the home screen short. Common names are enough.'] },
-        { id: 'names', text: results.names },
-        { me: ['看看今天要浇哪几盆。', 'Which plants need water today?'] },
-        { id: 'check', text: ['我在核对上次浇水的记录，先看窗台和阳台。', 'I’m checking the last watering dates for the windowsill and balcony.'] },
-        { me: ['首页那两张卡片呢？', 'And the two cards on the home screen?'] },
-        { id: 'card', text: results.card },
-        { me: ['我总忘了浇水，能不能到时间提醒我？', 'I keep forgetting to water them. Can I get a reminder?'] },
-        { text: ['可以。让 Claude 写一句提醒，Codex 在独立分支做出来。你随时能进去改要求。', 'Yes. Claude can write the copy while Codex builds it on a separate branch. You can step in at any time.'] }
+      shop: [
+        { me: ['上次说的地址丢失修好了吗？', 'Did we fix the address reset?'] },
+        { id:'address', text:results.address },
+        { me: ['客服说法国站有一笔订单少收了钱。帮我查查，先别上线冬季系列。', 'Support flagged an undercharge in France. Check it before we launch the winter collection.'] },
+        { id:'tracking', text:results.tracking },
+        { me: ['拿这笔订单试一下。', 'Can you reproduce it with that order?'] },
+        { id:'repro', text:results.repro },
+        { text:['按这笔订单的设置，折后还有 €18 税费，应收 €108。我开了工单 #412。', 'This order should include €18 tax after the discount, for €108 total. I opened issue #412.'] }
       ],
-      menu: [
-        { me: ['周六去公园野餐，两个人。', 'Picnic in the park this Saturday, for two.'] },
-        { id: 'lunch', text: results.lunch }, { id: 'picnic', text: results.picnic }
+      launch: [
+        { me:['冬季系列周末上，先给我看看手机上的首屏。', 'The winter collection drops this weekend. How does it look on mobile?'] },
+        { id:'assets', text:results.assets }, { id:'copy', text:results.copy },
+        { me:['现在可以发了吗？', 'Are we ready to publish?'] },
+        { id:'release', text:results.release }
+      ],
+      support: [
+        { me:['有顾客问，用了优惠码为什么没显示税费？', 'A customer says the tax line disappeared after applying a coupon.'] },
+        { id:'mail', text:results.mail },
+        { me:['先留草稿。帮助中心也写清楚优惠码怎么用。', 'Keep that as a draft. Explain the coupon rules in the help center too.'] },
+        { id:'faq', text:results.faq }
       ]
     },
-    drafts: { leaf: '', menu: '' }
+    drafts:{shop:'',launch:'',support:''}
   };
 }
-export function deliver(job, mode) {
-  if (job.id === 'tone') {
-    job.result = {
-      evening: ['傍晚好，今天轮到薄荷和龟背竹喝水了。', 'Good evening. Time to water your mint and monstera.'],
-      rain: ['今天下雨，阳台交给雨水。记得看看窗台的薄荷。', 'Rain has the balcony covered. Check the mint on the windowsill.'],
-      each: ['薄荷该浇水了。浇好后点一下，今天就不再提醒。', 'Time to water your mint. Tap when done to silence today’s reminder.']
-    }[mode];
-  } else if (job.id === 'code') {
-    job.result = {
-      evening: ['改成每天 18:00 汇总一条。两盆都到期时只发一次。', 'One digest at 18:00, even when both plants are due.'],
-      rain: ['雨天只提醒室内植物。今天的预览已跳过阳台那盆。', 'Only indoor plants on rainy days. The preview skips the balcony today.'],
-      each: ['按每盆的时间提醒。同一盆浇过后，当天不会重复提醒。', 'Remind per plant. Watered plants stay quiet for the rest of the day.']
-    }[mode];
-  } else if (!job.result) {
-    job.result = ['已整理成任务草稿。模拟体验只演示流转，你可以补充要求或验收这条草稿。', 'Task draft ready. This simulation only models the workflow. Add a note or accept the draft.'];
-  }
-  job.state = 'waiting';
-  job.unread = true;
+export function deliver(job, scope) {
+  if (job.id === 'tests') job.result = report(scope);
+  job.state = job.id === 'check' ? 'completed' : 'waiting';
+  job.unread = job.state === 'waiting';
 }

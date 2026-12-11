@@ -6,8 +6,9 @@ button:focus-visible,a:focus-visible { outline:2px solid var(--st-running); outl
 .rail-head-btn { font-size:11px; }
 /* Project colors follow Desk's channel palette across the rail and switcher. */
 .channel-mark { display:grid; place-items:center; flex:none; }
-.channel-mark[data-project="leaf"] { color:#3c8d5b; }
-.channel-mark[data-project="menu"] { color:var(--claude-dot); }
+.channel-mark[data-project="shop"] { color:#3c8d5b; }
+.channel-mark[data-project="launch"] { color:var(--claude-dot); }
+.channel-mark[data-project="support"] { color:var(--st-running); }
 .channel-icon-btn .channel-mark, .choice .channel-mark {
   width:22px;
   height:22px;
@@ -26,21 +27,20 @@ button:focus-visible,a:focus-visible { outline:2px solid var(--st-running); outl
 #demoLabel { cursor:default; }
 .quiet { padding:16px; }
 .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
-.confirm, .plant, dialog header { display:flex; align-items:center; gap:8px; }
+.confirm, .proof-head, dialog header { display:flex; align-items:center; gap:8px; }
 .confirm { padding:4px 2px 12px; border-bottom:1px solid var(--line); margin-bottom:6px; flex-wrap:wrap; font-size:13px; }
 .confirm span, dialog header strong { flex:1; }
 .confirm .primary { background:var(--ink); color:white; }
 .td-thread .suggested-reply-chips, .td-thread .typing-bubble { margin-top:12px; }
 .td-thread .typing-bubble { align-self:flex-start; }
-.tasks-quick-add textarea { height:clamp(45px,16vh,140px); }
+.tasks-quick-add textarea { height:30px; transition:height .15s; }
+.tasks-quick-add:focus-within textarea { height:min(80px,12vh); }
 .td-reply:not(.tasks-quick-add) textarea { height:30px; }
 .task-row { grid-template-columns:20px minmax(0,1fr) auto; }
 .task-meta { display:block; }
 .task-text, .td-thread, .msg-user, .bubble-ai-box, .choice { overflow-wrap:anywhere; }
 .msg-user { white-space:pre-wrap; }
-.sample { margin-top:14px; padding:14px; border:1px solid var(--line-strong); border-radius:var(--radius-md); max-width:390px; font-size:14px; }
-.plant { justify-content:space-between; border-top:1px solid var(--line); margin-top:10px; padding-top:10px; }
-.plant [aria-pressed=true] { color:var(--st-completed); }
+.sample { margin-top:14px; padding:14px; border:1px solid var(--line-strong); border-radius:var(--radius-md); max-width:470px; min-width:0; font-size:14px; }
 dialog { margin:auto; padding:16px; border:1px solid var(--line); border-radius:var(--radius-md); width:min(420px,92vw); max-height:78dvh; color:var(--ink); box-shadow:var(--shadow-hover); }
 dialog::backdrop, #shade { background:rgba(20,20,19,.14); }
 dialog header { margin-bottom:10px; }
@@ -58,7 +58,7 @@ dialog p { margin-bottom:12px; color:var(--ink-soft); font-size:14px; }
   .td-reply { margin-bottom:max(10px,env(safe-area-inset-bottom)); }
   #promptInput, .td-reply textarea, #query { font-size:16px; }
   #demoLabel { font-size:11px; }
-  .tasks-quick-add textarea { height:54px; }
+  .tasks-quick-add:focus-within textarea { height:54px; }
 }
 @media (max-height:560px) {
   .tasks-quick-add textarea { height:30px; }
@@ -72,7 +72,35 @@ dialog p { margin-bottom:12px; color:var(--ink-soft); font-size:14px; }
 .changes { margin-top:12px; font-size:12px; }
 .changes summary { cursor:pointer; color:var(--ink-soft); }
 .changes code { display:block; margin:8px 0 3px; color:var(--muted); }
-.changes pre { padding:8px; background:var(--agy-bg); color:var(--agy-ink); white-space:pre-wrap; overflow-wrap:anywhere; }
+.changes pre { white-space:pre-wrap; overflow-wrap:anywhere; }
+.changes ins, .changes del { display:block; padding:5px 8px; border-radius:5px; text-decoration:none; }
+.changes ins { background:var(--agy-bg); color:var(--agy-ink); }
+.changes del { background:var(--claude-bg); color:var(--claude-ink); }
+.document { margin-top:10px; padding-top:10px; border-top:1px solid var(--line); line-height:1.7; }
+.proof-head { justify-content:space-between; flex-wrap:wrap; }
+.receipt-picks, #createDraft div { display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; }
+.receipt-picks label { flex:auto; display:grid; gap:3px; font-size:12px; color:var(--muted); }
+.receipt-picks select, #createDraft select, #createDraft textarea {
+  font:inherit; font-size:13px; padding:6px 8px; color:var(--ink);
+  background:var(--bg); border:1px solid var(--line-strong); border-radius:8px;
+}
+#createDraft select { flex:auto; }
+#createDraft textarea { width:100%; resize:vertical; font-size:15px; }
+.sample table { width:100%; table-layout:fixed; border-collapse:collapse; margin-top:10px; font-variant-numeric:tabular-nums; font-size:13px; }
+.sample th, .sample td { text-align:right; font-weight:400; padding:6px 0; border-bottom:1px solid var(--line); }
+.sample th:first-child { text-align:left; width:36%; }
+.sample thead th { color:var(--muted); font-size:12px; }
+.sample .total > * { font-weight:600; border-bottom:0; }
+.changed td:first-of-type { color:var(--st-input); }
+.changed td:last-child { color:var(--st-completed); }
+.evidence { padding-top:6px; font-size:12px; color:var(--muted); }
+.sample .choice { font-size:13px; }
+@container (max-width:355px) {
+  .sample { padding:10px; }
+  .sample table { font-size:12px; }
+  .results th:first-child { width:32%; }
+  .sample select { font-size:16px; }
+}
 @container (max-width:447px) {
   .session-heading .channel-model-btn { display:none; }
   .session-heading .channel-pill-btn { padding-inline:3px; min-width:0; gap:4px; }
