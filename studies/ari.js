@@ -1,5 +1,6 @@
 // Ari lives at the file tree. Coordinates describe the point between the feet.
-function meetAri(){
+function meetAri(host=area,onDrop){
+ const area=host
  const tree=area.querySelector('.tree')
  const house=document.createElement('button')
  house.className='nest'
@@ -33,7 +34,7 @@ function meetAri(){
   return [(a.right+b.left)/2,a.bottom+scale*3.5]
  }
  function size(){
-  scale=innerWidth<410?2:3
+  scale=area.clientWidth<410?2:3
   pet.style.setProperty('--pixel',scale+'px')
   ;[x,y]=home()
   px=x+30;py=y;trip=grab=null;atHome=true
@@ -45,7 +46,7 @@ function meetAri(){
    if(Y<box.top+90)return home()
    return perch(links.reduce((a,b)=>Math.abs(perch(a)[1]-Y)<Math.abs(perch(b)[1]-Y)?a:b))
   }
-  return [limit(28,X,innerWidth-28),limit(61,Y,innerHeight-10)]
+  return [limit(28,X,area.clientWidth-28),limit(61,Y,area.clientHeight-10)]
  }
  function go(dest,kind='walk'){
   const [tx,ty]=dest,d=Math.hypot(tx-x,ty-y)
@@ -61,14 +62,14 @@ function meetAri(){
   heart=now()+1.4;next=now()+3.4;sleeping=false
   if(trip){x=trip.tx;y=trip.ty;trip=null}
  }
- function roam(t){
+ function roam(){
   visits++
   if(visits%5===0){
     go(home(),'home')
     restUntil=next+4
   }else if(visits%5===2||visits%5===4){
     const r=tree.getBoundingClientRect()
-    go(safe(random(innerWidth*.14,innerWidth*.86),visits%5===2?r.bottom+random(64,106):r.top-random(20,90)))
+    go(safe(random(area.clientWidth*.14,area.clientWidth*.86),visits%5===2?r.bottom+random(64,106):r.top-random(20,90)))
   }else go(perch(links[Math.floor(Math.random()*3)]),'jump')
  }
  function draw(t,dt){
@@ -87,7 +88,7 @@ function meetAri(){
   }
   if(!trip&&!grab&&!pointed&&!reduce&&t>next&&!document.querySelector('dialog[open]')){
     if(atHome&&t<restUntil)sleeping=true
-    else roam(t)
+    else roam()
   }
   const happy=heart>t&&!grab
   if(happy&&!reduce)lift+=Math.max(0,Math.sin((heart-t)*12))*Math.max(0,heart-t-.75)*23
@@ -137,7 +138,7 @@ function meetAri(){
  }
  function frame(){
   const t=now()
-  if(t-last>=.032){
+  if(area.clientWidth&&t-last>=.032){
     draw(t,Math.min(.08,t-last));last=t
   }
   requestAnimationFrame(frame)
@@ -169,20 +170,26 @@ function meetAri(){
    if(Math.hypot(e.clientX-grab.x,e.clientY-grab.y)>5)grab.moved=true
    if(!grab.moved)return
    pet.classList.add('held')
-   x=limit(24,e.clientX+grab.dx,innerWidth-24)
-   y=limit(60,e.clientY+grab.dy,innerHeight-8)
+   x=limit(24,e.clientX+grab.dx,area.clientWidth-24)
+   y=limit(60,e.clientY+grab.dy,area.clientHeight-8)
  }
  pet.onlostpointercapture=()=>{
    if(!grab)return
    pet.classList.remove('held')
    const moved=grab.moved
    grab=null
-   if(moved)go(safe(x,y+34),'drop')
+   const target=onDrop&&links.findIndex(el=>{
+     const r=el.getBoundingClientRect()
+     return x>=r.left&&x<=r.right&&y-9*scale>=r.top&&y-9*scale<=r.bottom
+   })
+   if(moved&&target>=0)onDrop(target)
+   else if(moved)go(safe(x,y+34),'drop')
    else pat()
  }
  pet.onclick=e=>{if(e.detail===0)pat()}
  size()
- window.addEventListener('resize',size)
+ new ResizeObserver(size).observe(area)
  frame()
+ return {pet,pat,visit:i=>go(i<0?home():perch(links[i]),i<0?'home':'jump')}
 }
 

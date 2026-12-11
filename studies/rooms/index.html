@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ari.haus</title>
+<link rel="icon" href="../../assets/ariari-logo.svg">
+<link rel="stylesheet" href="rooms.css">
+<script defer src="../ari.js"></script>
+<script defer src="interiors.js"></script>
+<script defer src="rooms.js"></script>
+</head>
+<body>
+<header class="mast">
+  <a class="brand" href="#index" aria-label="ari.haus 首页"><svg viewBox="0 0 32 32" width="29" aria-hidden="true"><path d="M2 26V12L16 4l14 8v14l-14 5zM2 12l14 7 14-7M16 19v12M9 16v-6l7-4 7 4v6" stroke="currentColor" stroke-width="1.55" fill="none"/></svg>ari.haus</a>
+  <div class="environment"><time></time><button class="light" title="切换昼夜" aria-label="切换昼夜"></button></div>
+</header>
+<main id="world" aria-label="ari.haus"></main>
+<section id="folio" hidden>
+  <nav class="tabs" aria-label="打开的房间">
+    <a href="#index" class="back" title="回到首页" aria-label="回到首页">←</a>
+    <a href="#desk">desk</a><a href="#design">design</a><a href="#home">home</a>
+    <a class="close" href="#index" title="收起介绍" aria-label="收起介绍">×</a>
+  </nav>
+  <article id="deskPane" hidden>
+    <div class="eyebrow"><span>01 / 03</span><span>preview</span></div>
+    <h1>ari/desk</h1>
+    <h2>多 Agent 协作工作台</h2>
+    <div class="print" aria-hidden="true"></div>
+    <p>同一个项目里，几个 AI 可以各自开工。Desk 把它们的进度和交付物放回同一张桌上。</p>
+    <p>比如做一个浇水提醒，Claude 写文案，Codex 做功能。等两边都准备好，你可以一起看结果，也可以只改其中一处。</p>
+    <a class="preview" href="../../desk/" target="_blank" rel="noopener">打开 Desk 预览 <span>↗</span></a>
+  </article>
+  <article id="designPane" hidden>
+    <div class="eyebrow"><span>02 / 03</span><span>developing</span></div>
+    <h1>ari/design</h1>
+    <h2>和 AI 一起试稿的画布</h2>
+    <div class="print" aria-hidden="true"></div>
+    <p>灵感还没成形时，可以先把喜欢的图、手边的草稿和 AI 给出的几个方向摆在一起。</p>
+    <p>一版的留白、另一版的颜色，都可以单独留下。AI 在旁边试下一稿，你在画布上亲手移动、组合，决定最后的样子。</p>
+  </article>
+  <article id="homePane" hidden>
+    <div class="eyebrow"><span>03 / 03</span><span>developing</span></div>
+    <h1>ari/home</h1>
+    <h2>日常与目标的个人空间</h2>
+    <div class="print" aria-hidden="true"></div>
+    <p>Home 把生活里的待办、想慢慢做成的事，还有各个项目里等你决定的事放在一起。</p>
+    <p>筹备一场展览可能需要几个月。Home 会参考这个目标，帮你选出今天能做完的一步，比如挑出三张照片。</p>
+  </article>
+</section>
+<footer>
+  <a id="swap" title="切换设计版本"></a>
+  <button id="info">关于 ari <span>＋</span></button>
+</footer>
+<dialog id="about" aria-label="关于 ari">
+  <form method="dialog"><button class="dismiss" aria-label="关闭">×</button></form>
+  <div class="aboutTitle">ari<span>.</span>haus</div>
+  <p>ari.haus 是 Ari 系列的概念展厅。这里有三种不同的时刻。方向明确时，在 Desk 分工。想法还在变化时，在 Design 试稿。回到 Home，决定今天想把时间留给什么。</p>
+  <p class="hint"></p>
+  <div class="colophon"><span>Yaobii</span><span>2026</span></div>
+</dialog>
+
+</body></html>

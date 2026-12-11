@@ -19,3 +19,15 @@ yy resource start arihaus-studies --task th_da128b8a --ttl 86400 -- python3 -m h
 [08 文件树 · Ari](http://127.0.0.1:28761/studies/page.html?v=8) 中，点空白处让 Ari 跑过去，点 Ari 摸摸它，拖动可以拎起来。点粉色房子叫它回家。启用系统减少动态效果后会停用自动漫游。
 
 [21–26 新作](http://127.0.0.1:28761/studies/#new) 分别可以拖星号到门上、挪动窗口看字标、撕票、用鼠标改变文字光迹、拨动悬窗、悬停看房间分层。`overview.jpg` 是首轮 20 版的存档。
+
+## 08 与 26 的概念介绍分支
+
+在分支 `design/ari-haus-08-26` 的仓库根目录运行以下命令，单独预览这两版。
+
+```sh
+yy resource start arihaus-rooms --task th_da128b8a --ttl 86400 -- python3 -m http.server 28762 --bind 127.0.0.1 --directory "$PWD"
+```
+
+[08 文件树](http://127.0.0.1:28762/studies/rooms/?v=8) 和 [26 玩具屋](http://127.0.0.1:28762/studies/rooms/?v=26) 共享产品介绍和独立的 #desk、#design、#home 地址。点击左下角切换版本，Esc 收起介绍。拖动像素 Ari 到文件名可以打开对应介绍。玩具屋的 Ari 可以串门，右上角切换昼夜。
+
+仅 Desk 介绍页链接到现有交互沙盒。Design 和 Home 为概念介绍。旧版 08 和 26 仍从选稿页访问。
