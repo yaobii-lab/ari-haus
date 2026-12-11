@@ -2,6 +2,17 @@ import { report } from './checkout.js';
 
 // All project data, replies and progress live in this tab. No API or model calls.
 export const agents = { claude: 'Claude', codex: 'Codex', agy: 'AGY' };
+// Sample choices from Desk's providers/presets.ts, independent of installed clients.
+export const models = {
+  agy: ['Gemini 4 Neon', 'Gemini 4 Carbon'],
+  claude: ['Sonnet 4.6', 'Opus 4.6'],
+  codex: ['GPT-5.4 Codex', 'GPT-5.4']
+};
+const standard = ['Low', 'Medium', 'High'];
+export const efforts = {agy:standard, claude:standard, codex:[...standard, 'Extra High']};
+export function defaultModel(agent) {
+  return {agent, model:models[agent][0], effort:agent==='agy'?'Medium':'High'};
+}
 export const projects = {
   shop: ['Mori 商店', 'Mori Store'],
   launch: ['冬季上新', 'Winter launch'],
@@ -54,15 +65,16 @@ export const labels = {
   waiting: ['待审阅', 'Review'],
   completed: ['已完成', 'Completed']
 };
-export function task(id, agent, state, project = 'shop', name = title[id]) {
+export function task(id, agent, state, project = 'shop', name = title[id], {model, effort} = defaultModel(agent)) {
   const plan = [...(steps[id] || [])];
   return {
-    id, agent, state, project, name, plan, result: results[id],
+    id, agent, model, effort, state, project, name, plan, result: results[id],
     step: state === 'running' ? 0 : plan.length,
     replies: [], draft: '', unread: state === 'waiting'
   };
 }
 export function initial() {
+  const channelDefaults = () => Object.fromEntries(Object.keys(projects).map(key=>[key, defaultModel('agy')]));
   const tasks = [
     task('repro', 'agy', 'waiting'), task('check', 'agy', 'running'),
     task('tracking', 'claude', 'completed'), task('address', 'codex', 'completed'),
@@ -72,6 +84,7 @@ export function initial() {
   ];
   return {
     tasks, project: 'shop', pending: false, scope: new Set(),
+    coordinators:channelDefaults(), quick:channelDefaults(),
     selection: {country:'FR', coupon:'EU10'},
     chats: {
       shop: [

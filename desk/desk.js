@@ -1,6 +1,6 @@
 import { markets, discounts, money, receipt, cases, extras } from './checkout.js';
 import { icons, channelMarks } from './icons.js';
-import { agents, projects, labels, initial, ask, approve, task, deliver } from './simulation.js';
+import { agents, models, efforts, defaultModel, projects, labels, initial, ask, approve, task, deliver } from './simulation.js';
 
 const { t } = window.i18n;
 const $ = id => document.getElementById(id);
@@ -38,7 +38,6 @@ let state = initial();
 let detail = null;
 let tab = 'sessions';
 let filter = 'today';
-let agent = 'agy';
 let counter = 0;
 let rail = !mobile.matches;
 let panel = !mobile.matches;
@@ -55,6 +54,85 @@ function layout() {
 }
 function channelMark(key) {
   return `<span class="channel-mark" data-project="${key}">${channelMarks[key]}</span>`;
+}
+const picker = $('modelPicker');
+const caret = '<span class="chip-caret" aria-hidden="true"></span>';
+const modelLabel = ['模型','Model'];
+const effortLabel = ['思考强度','Reasoning effort'];
+const providerLabel = ['执行引擎','Agent'];
+const modelText = config => [agents[config.agent],config.model,config.effort].join(' · ');
+const modelChip = config => `<span class="model-name">${config.model}</span><span class="chip-sub">${config.effort}</span>`;
+const trigger = (kind,content,cls,label) => btn('pick',content,cls,kind,
+  `popovertarget="modelPicker" aria-haspopup="dialog" aria-label="${label}" title="${label}"`);
+function channelModel() {
+  const config = state.coordinators[state.project];
+  const label = t(['频道模型','Channel model'])+' · '+modelText(config);
+  const content = glyph(config.agent)+`<span class="channel-model-name">${config.model}</span><span class="channel-pill-caret">⌄</span>`;
+  $('composerMeta').innerHTML = `<span class="meta-chip static composer-readonly-model" title="${modelText(config)}">${glyph(config.agent)}${modelChip(config)}</span>`;
+  return trigger('channel',content,'channel-pill-btn channel-model-btn',label);
+}
+function taskModels(job) {
+  const config = job || state.quick[state.project];
+  const {agent} = config;
+  const provider = trigger('engine',glyph(agent)+`<span>${agents[agent]}</span>`+caret,
+    'meta-chip td-model-chip quick-add-provider-chip',t(providerLabel)+' · '+agents[agent]);
+  return (job?'':provider)+trigger(job?'task':'quick',(job?glyph(agent):'')+modelChip(config)+caret,
+    'meta-chip td-model-chip task-model-chip',t(['任务模型','Task model'])+' · '+modelText(config));
+}
+const pickerAnchor = () => document.querySelector('[popovertarget="modelPicker"][data-arg="'+picker.dataset.kind+'"]');
+function placePicker() {
+  const anchor = pickerAnchor();
+  if (!anchor) return picker.hidePopover();
+  const box = anchor.getBoundingClientRect();
+  const top = picker.dataset.kind==='channel' ? box.bottom+6 : box.top-picker.offsetHeight-6;
+  picker.style.left = Math.max(8, Math.min(box.left, innerWidth-picker.offsetWidth-8))+'px';
+  picker.style.top = Math.max(8, Math.min(top, innerHeight-picker.offsetHeight-8))+'px';
+}
+picker.ontoggle = () => {
+  if (picker.matches(':popover-open')) {
+    placePicker();
+    picker.querySelector('[aria-pressed=true]').focus({preventScroll:true});
+  }
+};
+window.addEventListener('resize',()=>{ if (picker.matches(':popover-open')) placePicker() });
+function pick(kind) {
+  // Native popover triggers toggle the same surface even when the anchor changes.
+  if (picker.matches(':popover-open') && picker.dataset.kind!==kind) picker.hidePopover();
+  const job = kind==='task' ? find(detail) : null;
+  const channel = kind==='channel';
+  const config = channel ? state.coordinators[state.project] : job || state.quick[state.project];
+  const title = t(channel ? ['频道模型','Channel model'] : kind==='engine' ? providerLabel : ['任务模型','Task model']);
+  picker.dataset.kind = kind;
+  picker.setAttribute('aria-label',title);
+  const option = (agent,model='') => {
+    const current = agent===config.agent && (!model || model===config.model);
+    return `<button type="button" class="choice" data-agent="${agent}" data-model="${model}" aria-pressed="${current}">${glyph(agent)}${model||agents[agent]}<span aria-hidden="true">✓</span></button>`;
+  };
+  const choices = kind==='engine' ? Object.keys(agents).map(a=>option(a)) :
+    (channel?Object.keys(models):[config.agent]).flatMap(a=>models[a].map(m=>option(a,m)));
+  picker.innerHTML = `<header><small>${title}</small>${icon('closePicker',closeLabel,'close')}</header>${choices.join('')}`;
+  if (kind!=='engine') {
+    picker.innerHTML += `<section><small>${t(effortLabel)}</small><div class="efforts">`+
+      efforts[config.agent].map(e=>`<button type="button" data-effort="${e}" aria-pressed="${e===config.effort}">${e}</button>`).join('')+'</div></section>';
+  }
+  picker.onclick = event => {
+    const button = event.target.closest('button[data-agent], button[data-effort]');
+    if (!button) return;
+    const {agent, model, effort} = button.dataset;
+    if (agent && agent!==config.agent) Object.assign(config,defaultModel(agent));
+    if (model) config.model = model;
+    if (effort) config.effort = effort;
+    if (channel) pickerAnchor().outerHTML = channelModel();
+    else pane.querySelector('.quick-add-meta').innerHTML = taskModels(job);
+    if (kind==='engine' || effort) {
+      picker.hidePopover();
+      pickerAnchor().focus({preventScroll:true});
+    } else {
+      pick(kind);
+      placePicker();
+      picker.querySelector('.choice[aria-pressed=true]').focus({preventScroll:true});
+    }
+  };
 }
 function nav() {
   const navItems = {new:newLabel,search:searchLabel,tickets:tabs.tickets,library:tabs.artifacts};
@@ -76,11 +154,10 @@ function nav() {
     <section class="channel-sec"><div class="channel-sec-bar"><span class="channel-sec-head">${t(['项目','Projects'])}</span></div>
     <div class="channel-sec-body">${rows}</div></section></nav>`;
   $('sessionHeading').innerHTML = btn('projects', `<span class="channel-pill-icon">${channelMark(state.project)}</span><span class="channel-pill-name">#${t(projects[state.project])}</span>⌄`, 'channel-pill-btn') +
-    `<span class="channel-pill-btn channel-model-btn">${glyph('agy')}</span>`;
+    channelModel();
   $('rightPanelBar').innerHTML = '<div class="duet-pill-tabs right-switch-group">' +
     Object.entries(tabs).map(([name,label]) => icon('tab',label,name,'duet-pill-tab right-switch-tab'+(name===tab?' active':''),name,`aria-pressed="${tab===name}"`)).join('') +
     '</div><div class="right-bar-actions">'+icon('close',closeLabel)+'</div>';
-  $('composerMeta').innerHTML = `<span class="meta-chip static composer-readonly-model">${glyph('claude')} Claude</span>`;
   main.dataset.placeholder = t(['向 #'+t(projects[state.project])+' 发送消息','Message #'+t(projects[state.project])]);
   main.setAttribute('aria-label',main.dataset.placeholder);
   const controls = [
@@ -175,13 +252,11 @@ function list() {
   return items || `<li class="quiet">${t(['这里暂时没有任务','No tasks here yet'])}</li>`;
 }
 function editor(job) {
-  const provider = job?.agent || agent;
   const hint = t(job?['添加回复…','Add a reply…']:['添加任务草稿…','Add a task draft…']);
-  const engine = glyph(provider) + ' '+agents[provider];
   return `<form id="quick" class="td-reply has-meta ${job?'':'tasks-quick-add'}">
     <div class="td-reply-editor"><textarea aria-label="${hint}" placeholder="${hint}" rows="1">${esc(job?.draft ?? state.drafts[state.project])}</textarea></div>
     <div class="td-reply-bar"><div class="quick-add-meta">
-    ${job?'<span class="meta-chip static">'+engine+'</span>':btn('engine',engine+' ⌄','meta-chip td-model-chip quick-add-provider-chip')}
+    ${taskModels(job)}
     </div>
     <button class="td-send is-subtle" aria-label="${t(['发送','Send'])}">${icons.enter}</button></div></form>`;
 }
@@ -219,7 +294,7 @@ function records() {
 }
 function renderPanel(reset=false) {
   const job = find(detail);
-  const key = [state.project,tab,detail,i18n.lang,agent].join('/');
+  const key = [state.project,tab,detail,i18n.lang].join('/');
   if (!job && tab!=='sessions') {
     delete pane.dataset.detailKey;
     const scrollTop = pane.lastElementChild?.scrollTop || 0;
@@ -381,7 +456,7 @@ function reset() {
   state.tasks.forEach(j=>clearInterval(j.timer));
   shell.removeAttribute('style');
   state=initial();
-  detail=null; tab='sessions'; filter='today'; agent='agy';
+  detail=null; tab='sessions'; filter='today';
   rail=panel=!mobile.matches;
   main.textContent='';
   inputChanged();
@@ -484,9 +559,9 @@ function scrollThread() {
   const body=pane.querySelector('.td-body');
   if (body) body.scrollTop=body.scrollHeight;
 }
-function add(text,provider,project=state.project) {
+function add(text,config,project=state.project) {
   if (project!==state.project) select(project);
-  const job=task('draft'+(++counter),provider,'waiting',project,text);
+  const job=task('draft'+(++counter),config.agent,'waiting',project,text,config);
   job.draftOnly=true;
   job.result=['已保存为本页草稿。可以继续补充要求，刷新后清空。','Saved as a draft in this tab. Add notes here. Reloading clears drafts.'];
   state.tasks.unshift(job);
@@ -512,7 +587,7 @@ function submit(text,side) {
   } else if (!side && shop && !find('code') && !state.pending && /412|结账|优惠码|漏税|派活|checkout|promo|tax/i.test(text)) {
     dispatch(text);
   } else {
-    add(text,side?agent:'claude');
+    add(text,side?state.quick[state.project]:state.coordinators[state.project]);
   }
 }
 function inputChanged() {
@@ -556,6 +631,13 @@ pane.onsubmit=e=>{
   else state.drafts[state.project]='';
   submit(text,true);
 };
+function draftFields(form, config) {
+  for (const [name, choices] of [['model',models],['effort',efforts]]) {
+    const field = form.elements[name];
+    field.replaceChildren(...choices[config.agent].map(value=>new Option(value,value)));
+    field.value = config[name];
+  }
+}
 function popup(kind) {
   let title,body;
   if (kind==='everything') {
@@ -566,10 +648,13 @@ function popup(kind) {
         glyph(job.agent)+esc(job.name)+'<small>'+statusText(job)+'</small>','choice',job.id)).join('')).join('');
   } else if (kind==='new') {
     title=['新建任务草稿','New task draft'];
+    const agent = state.quick[state.project].agent;
     body=`<form id="createDraft">
       <textarea autofocus required rows="3" placeholder="${t(['要做什么？','What needs doing?'])}" aria-label="${t(newLabel)}"></textarea>
       <div><select name="project" aria-label="${t(['频道','Channel'])}">${Object.keys(projects).map(k=>`<option value="${k}" ${state.project===k?'selected':''}>${t(projects[k])}</option>`).join('')}</select>
       <select name="provider" aria-label="Agent">${Object.entries(agents).map(([k,v])=>`<option value="${k}" ${agent===k?'selected':''}>${v}</option>`).join('')}</select>
+      <select name="model" aria-label="${t(modelLabel)}"></select>
+      <select name="effort" aria-label="${t(effortLabel)}"></select>
       <button class="suggested-chip">${t(['保存草稿','Save draft'])}</button></div></form>`;
   } else if (kind==='search') {
     title=searchLabel;
@@ -577,9 +662,6 @@ function popup(kind) {
   } else if (kind==='projects') {
     title=['频道','Channels'];
     body=Object.entries(projects).map(([k,v])=>btn('project',channelMark(k)+'#'+t(v),'choice',k)).join('');
-  } else if (kind==='engine') {
-    title=['选择引擎','Choose an agent'];
-    body=Object.entries(agents).map(([k,v])=>btn('provider',glyph(k)+' '+v,'choice',k)).join('');
   } else {
     title=demo;
     body=`<p>${t(['在模拟商店中复现 #412、派活、补测试并验收。其他任务只保存为本页草稿。刷新后重置。','Reproduce #412, assign the fix, expand test coverage and check results in a simulated store. Other tasks stay as drafts until reload.'])}</p>`+
@@ -588,14 +670,19 @@ function popup(kind) {
   dialog.innerHTML=`<header><strong>${t(title)}</strong>${icon('dismiss',closeLabel,'close')}</header>${body}`;
   dialog.setAttribute('aria-label',t(title));
   dialog.showModal();
-  if (kind==='new') $('createDraft').onsubmit=e=>{
-    e.preventDefault();
-    const form=e.currentTarget;
-    const text=form.querySelector('textarea').value.trim();
-    if (!text) return;
-    dialog.close();
-    add(text,form.elements.provider.value,form.elements.project.value);
-  };
+  if (kind==='new') {
+    const form=$('createDraft');
+    const {provider,project,model,effort}=form.elements;
+    draftFields(form,state.quick[state.project]);
+    provider.onchange=()=>draftFields(form,defaultModel(provider.value));
+    form.onsubmit=e=>{
+      e.preventDefault();
+      const text=form.querySelector('textarea').value.trim();
+      if (!text) return;
+      dialog.close();
+      add(text,{agent:provider.value,model:model.value,effort:effort.value},project.value);
+    };
+  }
   if (kind==='search') {
     const query=$('query');
     query.oninput=()=>{
@@ -614,7 +701,7 @@ const actions={
   close:()=>{panel=false;layout()},
   dismiss:()=>{if(mobile.matches)panel=rail=false;layout()},
   menu:()=>popup('menu'),projects:()=>popup('projects'),search:()=>popup('search'),
-  engine:()=>popup('engine'),provider:key=>{agent=key;renderPanel();pane.querySelector('textarea').focus()},
+  pick,closePicker:()=>picker.hidePopover(),
   project:select,jobs:key=>{select(key);showPane()},open:openJob,
   tickets:()=>showPane('tickets'),library:()=>showPane('artifacts'),tab:key=>showPane(key),
   back:()=>showPane(tab),filter:key=>{filter=key;renderPanel()},
@@ -628,7 +715,7 @@ document.addEventListener('click',e=>{
   actions[button.dataset.action](button.dataset.arg);
 });
 document.addEventListener('keydown',e=>{
-  if (e.isComposing || dialog.open) return;
+  if (e.isComposing || dialog.open || picker.matches(':popover-open')) return;
   if ((e.metaKey||e.ctrlKey) && e.key.toLowerCase()==='k') {
     e.preventDefault();popup('search');
   } else if (e.key==='Escape') {

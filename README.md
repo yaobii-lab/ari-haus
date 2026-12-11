@@ -24,9 +24,11 @@ The scenario adapts the [Orca homepage demo](https://orca.dev/) about a checkout
 3. Compare the receipt and the code change, inspect the test report and accept each result separately. The winter launch checklist follows their status. Adding coverage reopens testing without undoing acceptance of the code.
 4. Open Everything for all channels, or use ⌘K or Ctrl+K to search. New tasks outside the scenario are local drafts. The Ari icon opens language and reset controls.
 
+The channel header lets you choose a model and reasoning effort. The main composer mirrors that choice. Quick tasks have their own agent and model settings. Each task keeps its own model and effort within its assigned agent. Choices use a static sample of Desk's presets and do not change scripted responses.
+
 The original `#steer` and `#harvest` links open the same project during work or at review. Agent responses are scripted. The receipt and test matrix run in the browser. Reloading clears tasks and drafts. Only the portal language preference persists.
 
-Run `node --test tests/checkout.test.mjs` to check the example amounts, coverage options and reset behavior.
+Run `node --test tests/*.test.mjs` to check the example amounts, coverage options, model settings and reset behavior.
 
 ## Interface
 
