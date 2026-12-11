@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ari.haus · 26 个首页原型</title>
+<link rel="icon" href="../assets/ariari-logo.svg">
+<link rel="stylesheet" href="gallery.css"><script src="gallery.js" defer></script>
+</head><body>
+<main id="collection">
+<header><div class="logo">ari.haus<sup>✳</sup></div><div class="title">首页设计探索 <span>01 — 26</span></div></header>
+<nav>
+ <button id="all">全部 26</button><button id="new">新作 6</button><button id="saved">★ 已选 <span id="count">0</span></button>
+ <span class="spacer"></span>
+ <button id="copy" hidden>复制编号</button><a href="#compare">并排比较 ↗</a>
+</nav>
+<div id="grid"></div>
+<p id="empty" hidden>点原型旁边的 ☆，就能在这里一起看。</p>
+</main>
+<main id="viewer" hidden>
+ <div id="tools">
+ <a class="back" href="#">▦ 总览</a>
+ <div class="spacer"></div>
+ <button id="prev" aria-label="上一版" title="上一版 (←)">←</button>
+ <label id="current"><select id="picker" aria-label="选择版本"></select></label>
+ <button id="next" aria-label="下一版" title="下一版 (→)">→</button>
+ <div class="spacer"></div>
+ <button id="pick" class="star"></button>
+ <a id="pure" target="_blank" rel="noopener" title="在新标签页打开原型" aria-label="在新标签页打开原型">↗</a>
+ </div>
+ <div id="stage"></div>
+</main>
+<output id="toast" aria-live="polite" hidden></output>
+</body></html>
