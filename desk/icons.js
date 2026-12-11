@@ -23,16 +23,10 @@ export const icons = {
 
 // Channel marks use the same 16-unit grid as the Desk controls.
 export const channelMarks = {
-  shop: `<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-    <path d="M3.1 5.5h9.8l.9 7.1c0 .9-.4 1.4-1.3 1.4h-9c-.9 0-1.3-.5-1.3-1.4Z" fill="currentColor" fill-opacity=".15"/>
-    <path d="M5.5 7V4.5a2.5 2.5 0 1 1 5 0V7"/>
+  mira: `<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M6 2.4c.4 2.3 3.6 2.3 4 0l4.7 2.4-1.3 3.4-2-.8v6.2H4.6V7.4l-2 .8-1.3-3.4Z" fill="currentColor" fill-opacity=".14"/>
   </svg>`,
-  launch: `<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
-    <path d="M2 6h3l7-3.5v10L5 9H2Z" fill="currentColor" fill-opacity=".16"/>
-    <path d="M5 6v3l1.3 4H4.1L3 9m11-3v3"/>
-  </svg>`,
-  support: `<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-    <rect x="1.6" y="3.2" width="12.8" height="9.6" rx="2" fill="currentColor" fill-opacity=".14"/>
-    <path d="m2 4.6 6 4.2 6-4.2"/>
+  desk: `<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="1.5" y="2.5" width="13" height="9" rx="1.7" fill="currentColor" fill-opacity=".14"/><path d="M5 14h6M8 11.5V14M5 3v8"/>
   </svg>`
 };

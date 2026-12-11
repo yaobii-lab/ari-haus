@@ -3,7 +3,7 @@
 Public portal and interactive preview for **Ari** — one roof, three quiet rooms (`Desk`, `Home`, `Design`).
 
 - `/` — Ari minimal portal
-- `/desk/` — A simulated Ari Desk workspace with three connected channels for a fictional shop
+- `/desk/` — A simulated Ari Desk workspace for two independent product projects
 
 ## Local preview
 
@@ -17,18 +17,18 @@ Open [Ari Desk](http://127.0.0.1:18788/desk/) or [the portal](http://127.0.0.1:1
 
 ## Try the demo
 
-The scenario adapts the [Orca homepage demo](https://orca.dev/) about a checkout bug that skips tax when a customer applies a promo code. Mori, the orders and the amounts are fictional. Rates are fixed test inputs.
+1. In Mira, try three openings for a personal styling app. Swap individual pieces in A, try the stylist’s note in B, and explore color palettes in C.
+2. Combine A and B. Change the shoes and see the note update. The same feedback reaches the design and implementation threads. Review both results together or separately.
+3. In [Ari Desk](http://127.0.0.1:18788/desk/#desk), try a brief, a decision queue and a per-project view of the same eight sample updates. Combine the last two, then resolve a decision and see its group disappear.
+4. Choose a direction with the suggestions or type “Use B” in the main chat. Use the library to revisit results, ⌘K or Ctrl+K to search, and the Ari icon to restart.
 
-1. In Mori Store, inspect order #1042. Try EU10, EU20 and no coupon, then approve the two tasks.
-2. Ask Claude to include the Netherlands or a no-coupon control while Codex fixes the checkout. Together these expand four cases to nine.
-3. Compare the receipt and the code change, inspect the test report and accept each result separately. The winter launch checklist follows their status. Adding coverage reopens testing without undoing acceptance of the code.
-4. Open Everything for all channels, or use ⌘K or Ctrl+K to search. New tasks outside the scenario are local drafts. The Ari icon opens language and reset controls.
+Mira, its generated clothing images and the research notes are fictional demo material. The Desk project explores a proposed interface. Choices inside it only affect the embedded prototype.
 
 The channel header lets you choose a model and reasoning effort. The main composer mirrors that choice. Quick tasks have their own agent and model settings. Each task keeps its own model and effort within its assigned agent. Choices use a static sample of Desk's presets and do not change scripted responses.
 
-The original `#steer` and `#harvest` links open the same project during work or at review. Agent responses are scripted. The receipt and test matrix run in the browser. Reloading clears tasks and drafts. Only the portal language preference persists.
+The original `#steer` and `#harvest` links open the same project during work or at review. Agent responses are scripted. The prototypes run locally. Freeform requests outside the script are saved as drafts or notes. Reloading clears tasks and drafts. Only the portal language preference persists.
 
-Run `node --test tests/*.test.mjs` to check the example amounts, coverage options, model settings and reset behavior.
+Run `node --test tests/*.test.mjs` to check the project isolation, feedback, model settings and reset behavior.
 
 ## Interface
 

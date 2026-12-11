@@ -1,6 +1,6 @@
-import { markets, discounts, money, receipt, cases, extras } from './checkout.js';
 import { icons, channelMarks } from './icons.js';
-import { agents, models, efforts, defaultModel, projects, labels, initial, ask, approve, task, deliver } from './simulation.js';
+import { agents, models, efforts, defaultModel, projects, labels, initial, task, deliver, scenes, feedback, revise } from './simulation.js';
+import { preview, interact, research } from './prototypes.js';
 
 const { t } = window.i18n;
 const $ = id => document.getElementById(id);
@@ -13,13 +13,10 @@ const icon = (action, label, name = action, cls = 'icon-btn', arg = '', attr = '
 const glyph = agent => `<img src="./${agent}.svg" class="agent-glyph" width="14" height="14" alt="${agents[agent]}">`;
 const find = id => state.tasks.find(job => job.id === id);
 const belongs = job => job.project === state.project;
-const isWorker = job => ['tests', 'code'].includes(job.id);
-const verified = () => ['code','tests'].every(id=>find(id)?.state==='completed');
-const launchReady = () => verified() && ['copy','assets'].every(id=>find(id).state==='completed');
-const canReview = job => job.state!=='running' && !job.draftOnly &&
-  (job.id!=='release' || launchReady());
-const statusText = job => job.draftOnly ? t(['草稿','Draft']) : job.id==='release' && !canReview(job) ?
-  t(['等待确认','Pending']) : t(labels[job.state]);
+const work = () => state.work[state.project];
+const current = role => find(state.project+'-'+role);
+const canReview = job => job.state!=='running' && !job.draftOnly;
+const statusText = job => job.draftOnly ? t(['草稿','Draft']) : t(labels[job.state]);
 const stack = () => state.chats[state.project];
 const main = $('promptInput');
 const shell = $('appShell');
@@ -185,27 +182,24 @@ function message(entry, side=false) {
   return `<article class="msg-assistant${side?' td-assistant':''}" data-row-gap="turn-after-sent">${link}
     <div class="prose reply-prose"><div class="bubble-row is-ai"><div class="bubble-ai-box"><p>${esc(entry.text)}</p></div></div></div></article>`;
 }
-function extraButtons() {
-  return Object.keys(extras).filter(key=>!state.scope.has(key))
-    .map(key=>btn('steer',t(extras[key]),'suggested-chip',key)).join('');
-}
 function suggestions() {
-  if (state.project==='support') return btn('open',t(['看回复草稿','Review email']),'suggested-chip','mail')+
-    btn('project',t(['追踪 #412','Track #412']),'suggested-chip','shop');
-  if (state.project==='launch') return btn('open',t(['查看上线清单','Launch checklist']),'suggested-chip','release')+
-    btn('project',t(['查看结账进展','Check progress']),'suggested-chip','shop');
-  if (state.pending) return '';
-  if (!find('code')) return btn('dispatch',t(['派人修复并验证','Assign fix and tests']))+
-    btn('open',t(['看原始订单','Inspect order']),'suggested-chip','repro');
-  if (verified()) return btn('open',t(['看上线清单','Launch checklist']),'suggested-chip','release')+
-    btn('library',t(tabs.artifacts));
-  const links=['code','tests'].map(id=>{
-    const job=find(id);
-    const label=id==='code' ? (job.state==='running'?['看修复进度','Track fix']:['对比订单','Compare totals']) :
-      (job.state==='running'?['看测试进度','Track tests']:['看测试报告','Test report']);
-    return btn('open',t(label),'suggested-chip',id);
-  });
-  return links.join('')+extraButtons();
+  const {variant,selected,revision}=work();
+  const build=current('build');
+  const scene=scenes[state.project];
+  const links=[];
+  if (selected!==3 && variant!==3) links.push(btn('revise',t(scene.prompt),'suggested-chip','mix'));
+  if (variant!==selected) {
+    const name=t(scene.names[variant]);
+    links.push(btn('revise',t(['选「'+name+'」','Use '+name]),'suggested-chip',variant));
+  }
+  if (revision && selected===variant && build.state==='waiting' && current('design').state==='waiting') {
+    links.push(btn('finish',t(['就用这版','Keep this version'])));
+  }
+  if (revision) {
+    links.push(btn('open',t(build.state==='running'?['看制作进度','See progress']:['看交互原型','Open prototype']),'suggested-chip',build.id));
+  }
+  if (build.state==='completed' && revision) links.push(btn('project',state.project==='mira'?'Ari Desk →':'Mira →','suggested-chip',state.project==='mira'?'desk':'mira'));
+  return links.join('');
 }
 function chat(bottom=false) {
   $('topbarAriBadge').dataset.working=state.tasks.some(j=>belongs(j)&&j.state==='running');
@@ -213,10 +207,8 @@ function chat(bottom=false) {
   const nearEnd = stage.scrollHeight - stage.clientHeight - stage.scrollTop < 50;
   const oldTop = stage.scrollTop;
   $('messagesCol').innerHTML = `<time class="chat-date">${t(['今天','Today'])}</time>` +
-    stack().map(row => message(row)).join('') + '<div class="suggested-reply-chips">'+suggestions()+'</div>';
-  $('approval').innerHTML = state.project==='shop' && state.pending ?
-    `<div class="confirm"><span>${t(['派出两项任务？','Start both tasks?'])}</span>
-    ${btn('cancel',t(['取消','Cancel']))}${btn('approve',t(approve),'suggested-chip primary')}</div>` : '';
+    stack().map(row => message(row)).join('') + preview(state.project,work()) +
+    '<div class="suggested-reply-chips">'+suggestions()+'</div>';
   stage.style.paddingBottom = ($('composerWrap').offsetHeight+32)+'px';
   stage.scrollTop = bottom || nearEnd ? stage.scrollHeight : oldTop;
 }
@@ -260,25 +252,22 @@ function editor(job) {
     </div>
     <button class="td-send is-subtle" aria-label="${t(['发送','Send'])}">${icons.enter}</button></div></form>`;
 }
-const artifacts = {
-  repro: ['订单 #1042 · 应收与实收', 'Order #1042 · Expected vs. actual'],
-  code: ['结账对比与代码改动', 'Checkout comparison and diff'],
-  tests: ['结账回归报告', 'Checkout regression report'],
-  tracking: ['异常订单明细', 'Affected orders'],
-  release: ['冬季上新检查清单', 'Winter launch checklist'],
-  copy: ['首页文案 · 中英双语', 'Homepage copy · Chinese and English'],
-  mail: ['订单 #1042 回复草稿', 'Order #1042 · Email draft'],
-  faq: ['优惠码使用指南', 'Using a promo code']
-};
+const isStudy = job => job.id.endsWith('-study');
+function artifactTitle(job) {
+  if (isStudy(job)) return t(job.name);
+  if (job.id.endsWith('-design')) return t(['设计方向对比','Design comparison']);
+  const scene=scenes[job.project];
+  return t(['交互原型','Working prototype'])+' · '+(work().selected===null?t(['初稿','Draft']):t(scene.names[work().selected]));
+}
 function records() {
   const library = tab==='artifacts';
   const header = `<header class="right-pane-subhead"><h2 class="right-pane-title">#${t(projects[state.project])} · ${t(tabs[tab])}</h2></header>`;
   const jobs=state.tasks.filter(j=>belongs(j) && !j.draftOnly);
   if (library) {
-    const files=jobs.filter(job=>artifacts[job.id] && job.state!=='running').map(job=>{
-      const sample=['code','repro'].includes(job.id);
+    const files=jobs.filter(job=>job.state!=='running').map(job=>{
+      const sample=!isStudy(job);
       const body=`<span class="art-icon ${sample?'is-prototype':'is-document'}">${sample?icons.artifacts:icons.library}</span>
-        <span class="art-main"><span class="art-title">${t(artifacts[job.id])}</span><span class="art-sub">${esc(job.result)}</span></span>${glyph(job.agent)}`;
+        <span class="art-main"><span class="art-title">${artifactTitle(job)}</span><span class="art-sub">${esc(job.result)}</span></span>${glyph(job.agent)}`;
       return '<li>'+btn('open',body,'right-artifact-row',job.id)+'</li>';
     });
     return header+'<div class="right-artifacts-groups"><ul class="right-artifact-list">'+files.join('')+'</ul></div>';
@@ -332,83 +321,10 @@ function renderPanel(reset=false) {
   }
 }
 
-function couponName(code) {
-  return code==='NONE' ? t(['不用券','No coupon']) : code;
-}
-function receiptView(job) {
-  const {country,coupon}=state.selection;
-  const bill=receipt(country,coupon);
-  const fixed=job.id==='code';
-  const market=markets[country];
-  const options=(keys,selected,label)=>keys.map(k=>
-    `<option value="${k}" ${k===selected?'selected':''}>${label(k)}</option>`).join('');
-  const line=(name,old,value,cls='')=>`<tr class="${cls}"><th scope="row">${t(name)}</th><td>${old}</td><td>${value}</td></tr>`;
-  const difference=bill.expected-bill.before;
-  const diff=fixed ? `<details class="changes" ${job.diff?'open':''}><summary>${t(['查看代码改动','View changes'])}</summary>
-    <code>checkout/total.ts</code><pre><del>− if (promo) return discounted;</del>
-<ins>+ const net = promo ? discounted : subtotal;
-+ return net + taxFor(net, region);</ins></pre></details>`:'';
-  return `<section class="sample receipt">
-    <div class="proof-head"><strong>${t(fixed?['结账对比','Checkout comparison']:['复现订单','Reproduce order'])}</strong><small>Mori · #1042</small></div>
-    <div class="receipt-picks">
-      <label>${t(['站点','Market'])}<select data-field="country">${options(Object.keys(markets),country,k=>t(markets[k].name))}</select></label>
-      <label>${t(['优惠码','Coupon'])}<select data-field="coupon">${options(Object.keys(discounts),coupon,couponName)}</select></label>
-    </div>
-    <table><thead><tr><th>${t(['订单明细','Order'])}</th><th>${t(fixed?['修复前','Before']:['实际','Actual'])}</th><th>${t(fixed?['修复后','After']:['预期','Expected'])}</th></tr></thead>
-    <tbody>
-      ${line(['商品','Items'],money(10000),money(10000))}
-      ${line(['优惠','Discount'],(bill.discount?'−':'')+money(bill.discount),(bill.discount?'−':'')+money(bill.discount))}
-      ${line(['税费 '+market.rate+'%','Tax '+market.rate+'%'],money(bill.discount?0:bill.tax),money(bill.tax),difference?'changed':'')}
-      ${line(['合计','Total'],money(bill.before),money(fixed?bill.after:bill.expected),'total')}
-    </tbody></table>
-    <p class="evidence" role="status">${difference ? t(fixed?
-      ['已补回 '+money(difference)+' 税费','Recovered '+money(difference)+' in tax']:
-      ['少收 '+money(difference),'Short by '+money(difference)]) : t(['未用券，金额一致。','No coupon. Totals match.'])}</p>
-    ${diff}</section>`;
-}
-function testView() {
-  const heading=['预期','Expected'];
-  const rows=cases(state.scope).map(r=>{
-    const pass=r.after===r.expected;
-    return `<tr><th scope="row">${r.country} · ${couponName(r.coupon)}</th><td>${money(r.expected)}</td>
-      <td>${money(r.after)} <span class="${pass?'st-completed':'st-waiting'}">${pass?'✓':'×'}</span></td></tr>`;
-  }).join('');
-  return `<section class="sample results"><div class="proof-head"><strong>${t(['结账回归测试','Checkout regression'])}</strong><small>test/412</small></div>
-    <table><thead><tr><th>${t(['用例','Case'])}</th><th>${t(heading)}</th><th>${t(['实际','Actual'])}</th></tr></thead><tbody>${rows}</tbody></table></section>`;
-}
 function output(job) {
-  if (job.id==='tracking') {
-    const orders=[['1042','FR','EU10'],['1047','DE','EU20']];
-    return `<section class="sample"><strong>${t(artifacts.tracking)}</strong>
-      <table><thead><tr><th>${t(['订单','Order'])}</th><th>${t(['站点','Market'])}</th><th>${t(['少收','Short'])}</th></tr></thead>
-      <tbody>${orders.map(([id,country,coupon])=>{
-        const bill=receipt(country,coupon);
-        return `<tr><th>#${id} · ${coupon}</th><td>${t(markets[country].name)}</td><td>${money(bill.expected-bill.before)}</td></tr>`;
-      }).join('')}</tbody></table></section>`;
-  }
-  if (job.id==='copy') {
-    return `<section class="sample"><strong>${t(artifacts.copy)}</strong>
-      <div class="document" lang="zh-CN"><small>标题 / 按钮</small><p>冬日出走 · 看新款</p></div>
-      <div class="document" lang="en"><small>Headline / CTA</small><p>Winter, outside · Shop the collection</p></div></section>`;
-  }
-  if (job.id==='mail' || job.id==='faq') {
-    const copy=job.id==='mail' ?
-      ['你好，我们已收到你关于 #1042 的反馈。这笔订单用了 EU10，结账页没有列出税费。我们正在核对金额，确认后会邮件回复。谢谢你提醒我们。','Thanks for flagging order #1042. We see that the tax line was missing when you applied EU10. We’re checking the amount and will follow up by email.'] :
-      ['在结账页选好收货国家，输入 EU10 或 EU20，再点「应用」。每笔订单只能用一张券。请在付款前核对优惠、税费和总额。如果税费行异常，请保留订单号并联系帮助中心。','Choose your shipping country at checkout, enter EU10 or EU20 and select Apply. Use one coupon per order. Check the discount, tax and total before paying. If the tax line looks wrong, keep the order number and contact support.'];
-    return `<section class="sample"><strong>${t(artifacts[job.id])}</strong><p class="document">${t(copy)}</p></section>`;
-  }
-  if (['code','repro'].includes(job.id)) return receiptView(job);
-  if (job.id==='tests') return testView();
-  if (job.id==='release') {
-    return '<section class="sample"><strong>'+t(['上线检查','Launch checklist'])+'</strong>'+
-      ['copy','assets','code','tests'].map(id=>{
-        const item=find(id);
-        const done=item?.state==='completed';
-        const caption=item?esc(item.name):t(id==='code'?['修复 #412','Fix #412']:['验证 #412','Test #412']);
-        return btn(item?'open':'project',`<span class="${done?'st-completed':'st-waiting'}">${done?'✓':'○'}</span> ${caption}`,'choice',item?id:'shop');
-      }).join('')+'</section>';
-  }
-  return '';
+  if (job.draftOnly) return '';
+  if (isStudy(job)) return research(job.project);
+  return preview(job.project, work(), job===current('build') && work().selected!==null);
 }
 function thread(job) {
   const running = job.state==='running';
@@ -417,15 +333,13 @@ function thread(job) {
     return `<li class="duet-step-row ${cls}"><span class="duet-step-icon">${i<job.step?'✓':i===job.step?'◉':'○'}</span><span class="duet-step-text">${t(label)}</span></li>`;
   }).join('');
   const actions = canReview(job) ? btn('accept',t(job.state==='completed'?undo:review),'suggested-chip',job.id) : '';
-  const steer = isWorker(job) ? extraButtons() : '';
-  const next = job.id==='repro' && !find('code') && !state.pending ? btn('dispatch',t(['派人修复并验证','Assign fix and tests'])) :
-    isWorker(job) && verified() ? btn('open',t(['看上线清单','Launch checklist']),'suggested-chip','release') :
-    isWorker(job) && job.state==='completed' ? btn('open',t(job.id==='code'?['看测试报告','Test report']:['对比订单','Compare totals']),'suggested-chip',job.id==='code'?'tests':'code') : '';
+  const next = job===current('design') && !running ? suggestions() :
+    isStudy(job) ? btn('open',t(['看三版原型','Compare prototypes']),'suggested-chip',current('design').id) : '';
   return `<time class="chat-date">${t(['今天','Today'])}</time>` +
     message({me:job.name},true) + job.replies.map(m=>message(m,true)).join('') +
     (steps?`<div class="duet-steps-wrap" data-row-gap="box"><div class="duet-steps-card"><ol class="duet-steps-list">${steps}</ol></div></div>`:'') +
     (running?'<div class="typing-bubble"><span></span><span></span><span></span></div>':message({text:job.result},true)+output(job))+
-    `<div class="suggested-reply-chips">${actions}${next}${steer}</div>`;
+    `<div class="suggested-reply-chips">${next}${actions}</div>`;
 }
 function refresh(bottom=false) {
   layout();
@@ -435,9 +349,9 @@ function refresh(bottom=false) {
 }
 function advance(job) {
   if (++job.step >= job.plan.length) {
-    deliver(job,state.scope);
+    deliver(job);
     job.unread = job.state==='waiting' && (job.id!==detail || !panel);
-    state.chats[job.project].push({id:job.id,text:job.result});
+    if (job.id.endsWith('-build')) state.chats[job.project].push({id:job.id,text:job.result});
     $('status').textContent = t(job.name)+' · '+statusText(job);
   }
   if (belongs(job)) {
@@ -450,7 +364,7 @@ function run(job) {
   job.timer = setInterval(()=>{
     advance(job);
     if (job.state!=='running') clearInterval(job.timer);
-  },job.id==='check'?3000:job.id==='tests'?2550:2100);
+  },1300);
 }
 function reset() {
   state.tasks.forEach(j=>clearInterval(j.timer));
@@ -463,7 +377,6 @@ function reset() {
   if(location.hash) history.replaceState(null,'',location.pathname+location.search);
   renderPanel(true);
   refresh(true);
-  run(find('check'));
 }
 function select(project) {
   if (project!==state.project) {
@@ -488,60 +401,21 @@ function openJob(id) {
   if (!belongs(job)) select(job.project);
   showPane(tab,id);
 }
-function dispatch(request=ask) {
-  if (state.pending || find('code')) return;
-  state.pending=true;
-  stack().push({me:request},{text:['Codex 在单独分支修计税逻辑。Claude 独立核对法国和德国的订单，分别试 EU10 和 EU20。','Codex will fix the tax path on a separate branch. Claude will independently check EU10 and EU20 in France and Germany.']});
-  chat(true);
-}
-function start() {
-  if (!state.pending) return;
-  state.pending=false;
-  const jobs = [task('code','codex','running'),task('tests','claude','running')];
-  state.tasks.unshift(...jobs);
-  const repro=find('repro');
-  repro.state='completed';
-  repro.unread=false;
-  stack().push({me:approve},{text:['两边都开工了。你可以进子会话看改动，或直接告诉我还要测什么。','Both agents are working. Open either thread or tell me what else to test.']});
+function applyDirection(key,text) {
+  const jobs=revise(state,key,text);
   jobs.forEach(run);
-  if (!mobile.matches) showPane();
+  panel=!mobile.matches;
+  detail=null; tab='sessions'; filter='today';
   refresh(true);
 }
-function steer(keys, original=extras[keys]) {
-  const job=find('tests');
-  const added=[].concat(keys).filter(k=>!state.scope.has(k));
-  const previous=cases(state.scope).length;
-  added.forEach(k=>state.scope.add(k));
-  const count=cases(state.scope).length;
-  const note=added.length ? [
-    `已从 ${previous} 项扩到 ${count} 项。Claude 会复跑测试，Codex 的修复保持不变。`,
-    `Expanded from ${previous} to ${count} cases. Claude will rerun them against the same fix.`
-  ] : ['这组用例已经在测试里了。','Those cases are already included.'];
-  stack().push({me:original},{text:note});
-  job.replies.push({me:original},{text:note});
-  if (added.length) {
-    job.state='running';
+function finish() {
+  for (const role of ['design','build']) {
+    const job=current(role);
+    job.state='completed';
     job.unread=false;
-    job.result=null;
-    job.step=Math.min(job.step,job.plan.length-2);
-    job.plan[job.plan.length-1]=[`用修复版本复跑 ${count} 项测试`,`Recheck ${count} cases against the fix`];
-    run(job);
-    syncRelease();
   }
+  stack().push({me:['就用这版。','Keep this version.']},{text:['设计和交互都确认了。我把定稿放进了资料库，这次体验里随时能再打开。','Design and interaction approved. Reopen the final prototype in the library during this demo.']});
   refresh(true);
-  scrollThread();
-}
-function syncRelease() {
-  const release=find('release');
-  const message=launchReady() ? ['文案、修复和回归测试均已确认，可交给发布负责人。尚未上线。','Copy, fix and tests approved. Ready for handoff. Nothing has been published.'] :
-    verified()?['结账问题已验收，上新素材还需要确认。','Checkout verified. Launch materials still need approval.']:
-      ['结账问题 #412 还没验收完，先保留发布草稿。','Hold the launch until checkout issue #412 is verified.'];
-  if (release.result[0]!==message[0]) {
-    release.result=message;
-    release.state='waiting';
-    release.unread=true;
-    state.chats.launch.push({id:'release',text:message});
-  }
 }
 function acceptJob(id) {
   const job=find(id);
@@ -550,8 +424,9 @@ function acceptJob(id) {
   job.unread=false;
   const change=[(done?'已重新打开':'已验收')+'「'+job.name[0]+'」。',job.name[1] + (done?' · Reopened':' · Accepted')];
   stack().push({text:change});
-  if (isWorker(job) || id==='copy' || id==='assets') syncRelease();
-  if (isWorker(job) && verified()) stack().push({text:['#412 的两项结果都验过了。冬季上新的检查清单已更新，还没有发布。','Both parts of #412 are verified. The winter launch checklist is updated. Nothing has been published.']});
+  if (!done && !isStudy(job) && work().revision && ['build','design'].every(role=>current(role).state==='completed')) {
+    stack().push({text:['设计和交互都验收了。定稿在资料库里，可以随时回来继续改。','Both design and interaction are approved. Revisit the prototype in the library anytime in this tab.']});
+  }
   refresh(true);
   scrollThread();
 }
@@ -571,21 +446,12 @@ function add(text,config,project=state.project) {
 }
 function submit(text,side) {
   const job=side && find(detail);
-  const shop=state.project==='shop';
-  if (shop && find('tests') && (!side || (job && isWorker(job)))) {
-    const keys=[];
-    if (/荷兰|netherlands|dutch|\bnl\b/i.test(text)) keys.push('nl');
-    if (/不用券|无券|不使用优惠|没用券|不打折|无优惠|no (promo|coupon|discount)|without (a )?(promo|coupon|discount)/i.test(text)) keys.push('control');
-    if (keys.length && !/别测|不要测|不用测|跳过|skip|exclude|don't test/i.test(text)) return steer(keys,text);
-  }
+  const key=feedback(state.project,text);
+  if (key && (!side || (job && !job.draftOnly && !isStudy(job)))) return applyDirection(key,text);
   if (job) {
     job.replies.push({me:text},{text:['已记到这条任务的备注里。','Added to the notes for this task.']});
     renderPanel();
     scrollThread();
-  } else if (!side && shop && state.pending && /^(批准|同意|好|可以|approve|yes)/i.test(text)) {
-    start();
-  } else if (!side && shop && !find('code') && !state.pending && /412|结账|优惠码|漏税|派活|checkout|promo|tax/i.test(text)) {
-    dispatch(text);
   } else {
     add(text,side?state.quick[state.project]:state.coordinators[state.project]);
   }
@@ -602,19 +468,6 @@ $('composer').onsubmit=e=>{
   if (!text) return;
   main.textContent=''; inputChanged();
   submit(text,false);
-};
-pane.addEventListener('toggle',e=>{
-  if (detail==='code' && e.target.isConnected && e.target.matches('.changes')) {
-    find(detail).diff=e.target.open;
-    if (e.target.open) scrollThread();
-  }
-},true);
-pane.onchange=e=>{
-  const field=e.target.dataset.field;
-  if (!field) return;
-  state.selection[field]=e.target.value;
-  renderPanel();
-  pane.querySelector('select[data-field="'+field+'"]').focus({preventScroll:true});
 };
 pane.oninput=e=>{
   if (!e.target.matches('textarea')) return;
@@ -664,7 +517,7 @@ function popup(kind) {
     body=Object.entries(projects).map(([k,v])=>btn('project',channelMark(k)+'#'+t(v),'choice',k)).join('');
   } else {
     title=demo;
-    body=`<p>${t(['在模拟商店中复现 #412、派活、补测试并验收。其他任务只保存为本页草稿。刷新后重置。','Reproduce #412, assign the fix, expand test coverage and check results in a simulated store. Other tasks stay as drafts until reload.'])}</p>`+
+    body=`<p>${t(['在 Mira 试穿搭，在 Ari Desk 试进展视图。点选方案或输入「选第二版」，看设计与开发一起更新。其他任务仅存为本页草稿，刷新后清空。','Try Mira’s outfits or Ari Desk’s catch-up views. Pick a direction or type “Use B” to update design and development. Other tasks stay as drafts until reload.'])}</p>`+
       btn('language',i18n.lang==='zh'?'English':'中文','choice')+btn('reset',t(['重新体验','Restart demo']),'choice')+'<a class="choice" href="../">← ari.haus</a>';
   }
   dialog.innerHTML=`<header><strong>${t(title)}</strong>${icon('dismiss',closeLabel,'close')}</header>${body}`;
@@ -693,9 +546,8 @@ function popup(kind) {
   }
 }
 const actions={
-  dispatch:()=>{if(mobile.matches)panel=false;layout();dispatch()},approve:start,steer,accept:acceptJob,
+  finish,revise:key=>applyDirection(key),accept:acceptJob,
   everything:()=>popup('everything'),
-  cancel:()=>{state.pending=false;stack().push({text:['好，先不派。','Okay, holding off.']});chat(true)},
   rail:()=>{rail=!rail;if(mobile.matches)panel=false;layout()},
   panel:()=>{panel=!panel;if(mobile.matches)rail=false;layout()},
   close:()=>{panel=false;layout()},
@@ -709,6 +561,17 @@ const actions={
   language:()=>i18n.set(i18n.lang==='zh'?'en':'zh'),reset,
 };
 document.addEventListener('click',e=>{
+  const control=e.target.closest('[data-proto]');
+  if (control) {
+    const {proto,key}=control.dataset;
+    const area=pane.contains(control)?pane:$('messagesCol');
+    interact(state.project,work(),proto,key);
+    chat();
+    if (detail) renderPanel();
+    const next=area.querySelector(`[data-proto="${proto}"][data-key="${key}"]`);
+    next?.focus({preventScroll:true});
+    return;
+  }
   const button=e.target.closest('[data-action]');
   if (!button) return;
   if (dialog.open) dialog.close();
@@ -747,21 +610,22 @@ new ResizeObserver(()=>{
   $('stage').style.paddingBottom=($('composerWrap').offsetHeight+32)+'px';
 }).observe($('composerWrap'));
 function linkedScene() {
-  if (!['#steer','#harvest'].includes(location.hash)) return;
-  select('shop');
-  if (!find('code')) { dispatch(); start(); }
-  if (location.hash==='#harvest') {
-    for (const job of state.tasks.filter(isWorker)) {
-      clearInterval(job.timer);
+  const key=location.hash.slice(1);
+  if (key==='desk' || key==='mira') return select(key);
+  if (!['steer','harvest'].includes(key)) return;
+  select('mira');
+  if (!work().revision) applyDirection('mix');
+  if (key==='harvest') {
+    for (const job of [current('design'),current('build')]) {
       if(job.state==='running') {
+        clearInterval(job.timer);
         job.step=job.plan.length-1;
         advance(job);
       }
     }
-    showPane();
-  } else openJob('code');
+  }
+  openJob('mira-build');
 }
 i18n.onChange(()=>refresh(true));
 window.addEventListener('hashchange',linkedScene);
 linkedScene();
-run(find('check'));

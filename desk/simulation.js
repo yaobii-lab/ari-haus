@@ -1,5 +1,3 @@
-import { report } from './checkout.js';
-
 // All project data, replies and progress live in this tab. No API or model calls.
 export const agents = { claude: 'Claude', codex: 'Codex', agy: 'AGY' };
 // Sample choices from Desk's providers/presets.ts, independent of installed clients.
@@ -13,107 +11,121 @@ export const efforts = {agy:standard, claude:standard, codex:[...standard, 'Extr
 export function defaultModel(agent) {
   return {agent, model:models[agent][0], effort:agent==='agy'?'Medium':'High'};
 }
-export const projects = {
-  shop: ['Mori 商店', 'Mori Store'],
-  launch: ['冬季上新', 'Winter launch'],
-  support: ['帮助中心', 'Help center']
-};
-const title = {
-  code: ['修复优惠码漏算税费', 'Fix missing tax on discounted orders'],
-  tests: ['验证各站点的结账金额', 'Check totals across storefronts'],
-  check: ['核对未用券订单', 'Check orders without a coupon'],
-  repro: ['复现 #412 · 法国站少收 €18', 'Reproduce #412 · €18 short in France'],
-  address: ['修复地址表单回填', 'Restore saved addresses'],
-  tracking: ['定位异常订单', 'Trace affected orders'],
-  copy: ['审核冬季系列首页文案', 'Review the winter collection headline'],
-  assets: ['导出移动端首图', 'Export the mobile hero image'],
-  release: ['检查上线条件', 'Check launch readiness'],
-  faq: ['更新优惠码说明', 'Update the coupon FAQ'],
-  mail: ['回复订单金额咨询', 'Draft a reply about the order total']
-};
-const results = {
-  repro: ['法国站，商品 €100。输入 EU10 后，税费一栏变成了 €0，结账只收了 €90。', 'France, €100 basket. Applying EU10 zeroed the tax line and left a €90 total.'],
-  address: ['返回购物车再回来，国家和邮编都能保留了。', 'The country and postcode now survive a trip back to the cart.'],
-  tracking: ['异常订单都用了优惠码，最早一笔是法国站的 #1042。', 'Every affected order used a promo code. The first was order #1042 in France.'],
-  check: ['同一件商品不用券收 €120，税费正常。问题只出在用券那条路径。', 'The same basket costs €120 without a coupon. Only the discount path skips tax.'],
-  code: ['优惠码分支提前返回了小计。我把它接回统一计税流程，法国站这笔订单从 €90 变成了 €108。', 'The promo path returned the subtotal early. It now goes through the shared tax step. The French order went from €90 to €108.'],
-  copy: ['主标题用「冬日出走」，按钮用「看新款」。小屏上标题也能排在一行。', 'Use “Winter, outside” with “Shop the collection”. The headline fits on one line on mobile.'],
-  assets: ['已按 4:5 裁出竖版，背包和肩带都留在画面里。', 'The 4:5 mobile crop keeps the backpack and straps in frame.'],
-  release: ['首页和商品页已就绪。结账问题 #412 还需要修复和测试，先保留发布草稿。', 'The home and product pages are ready. Hold publication until checkout issue #412 is fixed and verified.'],
-  faq: ['每笔订单可用一张优惠券。输入后，结账页会列出优惠金额、税费和应付总额。', 'One coupon per order. The checkout shows the discount, tax and final total separately.'],
-  mail: ['已收到你反馈的金额差异。我们正在核对订单 #1042，确认后会再发邮件。', 'Thanks for flagging the discrepancy. We’re checking order #1042 and will follow up by email.']
-};
-const steps = {
-  code: [
-    ['在 fix/412-tax 复现订单 #1042', 'Reproduce order #1042 on fix/412-tax'],
-    ['找到优惠码分支的提前返回', 'Trace the early return in the promo path'],
-    ['让折后小计进入计税流程', 'Send the discounted subtotal to the tax step'],
-    ['对照修复前后的订单', 'Compare both versions of the receipt']
-  ],
-  tests: [
-    ['在 test/412 建立独立用例', 'Set up independent cases on test/412'],
-    ['记录法国和德国站的预期金额', 'Record expected totals in France and Germany'],
-    ['用 EU10 和 EU20 复现差异', 'Reproduce with EU10 and EU20'],
-    ['用修复版本复跑全部用例', 'Recheck all cases against the fix']
-  ],
-  check: [['读取 #1042 的购物车', 'Read the basket for #1042'], ['去掉优惠码重新结账', 'Retry without the coupon']]
-};
-export const ask = ['修一下 #412，再派一个人单独验证。', 'Fix #412 and have someone independently verify it.'];
-export const approve = ['批准派活', 'Approve tasks'];
+export const projects = {mira:'Mira',desk:'Ari Desk'};
 export const labels = {
-  running: ['正在处理', 'In progress'],
-  waiting: ['待审阅', 'Review'],
-  completed: ['已完成', 'Completed']
+  running:['正在处理','In progress'], waiting:['待审阅','Review'], completed:['已完成','Completed']
 };
-export function task(id, agent, state, project = 'shop', name = title[id], {model, effort} = defaultModel(agent)) {
-  const plan = [...(steps[id] || [])];
-  return {
-    id, agent, model, effort, state, project, name, plan, result: results[id],
-    step: state === 'running' ? 0 : plan.length,
-    replies: [], draft: '', unread: state === 'waiting'
-  };
+export const scenes = {
+  mira:{
+    intro:['我想做个懂我的造型师。现在这页太像商城了。','I want a stylist who knows me. Right now the first screen feels like a shop.'],
+    brief:['比如周六穿红毛衣去看展。只用我的衣橱。','I’m wearing my red sweater to a gallery on Saturday. Use what I own. No shopping.'],
+    reply:['我做了三版。B 像造型师写的便签，A 可以自己换装。','Three ways to start with your red sweater. Read the stylist’s note, then try swapping a piece.'],
+    names:[['自由搭配','Mix & match'],['造型便签','Stylist note'],['色彩灵感','Palette'],['可换装的便签','Interactive note']],
+    mix:['保留第二版的便签，加上第一版的自由换装。','Keep the note from B and add the swaps from A.'],
+    prompt:['把 A 的换装加到 B 里','Add swaps to the note'],
+    follow:['我把这句话同时交给了设计和开发。试试只换鞋，上衣和下装会保留。','I sent your direction to design and development. Try changing just the shoes. The other pieces stay put.'],
+    research:['为什么推荐页像商城？','Why does it feel like a shop?'],
+    finding:['一屏十几件单品，还得自己想怎么搭。试试先给一整套，只换不喜欢的那件。','A grid of items leaves all the styling to you. Start with a full outfit and let people swap just the piece they dislike.'],
+    evidence:[
+      ['商品流','Shopping feed','每件都有价格和购买入口，没告诉我为什么适合今天。','Prices and buy buttons give no clues about what works today.'],
+      ['搭配板','Outfit board','能保留喜欢的衣服，但从空白开始要做三个决定。','You can keep a favorite piece, but an empty board needs three decisions.'],
+      ['造型师便签','Stylist note','先说清场合和搭配理由，再把改一件的权利还给用户。','Explain the occasion and the pairing, then let the wearer change one piece.']
+    ],
+    design:['试三种造型师开场','Explore three stylist openings'],
+    build:['制作可交互的衣橱原型','Build the wardrobe prototype'],
+    plans:[
+      [['整理造型师语气','Refine the stylist’s voice'],['调整衣物和文字的位置','Balance the pieces and text']],
+      [['接入九件衣物','Connect the nine pieces'],['检查换装时的选择','Check outfit selections'],['确认手机布局','Check the phone layout']]
+    ],
+    ready:['九件衣物已接入。切换三个方向，看看哪种最像你的造型师。','Nine pieces are ready. Try each direction to see which feels like your stylist.']
+  },
+  desk:{
+    intro:['我出去两小时，回来有八条进展。到底哪几件事在等我？','I stepped out for two hours and came back to eight updates. What actually needs me?'],
+    brief:['我想先看要我拍板的事，但也想知道每个项目做到了哪里。','Show me what needs a decision first. I still want to see how each project is going.'],
+    reply:['用同一批进展做了三版。试着处理一件事，再切到另一个视图。','Here are three views of the same updates. Resolve a decision, then switch views.'],
+    names:[['简报','Brief'],['待决定','Decisions'],['按项目','Projects'],['按项目决策','By project']],
+    mix:['按项目分组，只显示需要我决定的事。','Group decisions by project and hide routine updates.'],
+    prompt:['只看各项目待决定的事','Group just the decisions'],
+    follow:['我把这条取舍交给了设计和开发。先处理一个项目，看看做完后它会不会自动收起。','Design and development have your feedback. Resolve a project’s last decision and watch its group disappear.'],
+    research:['复盘离开后的八条进展','Sort eight updates after a break'],
+    finding:['八条进展里，只有两条在等人选方向。其余六条是已完成或仍在跑的工作。','Only two of eight updates need a decision. Six are routine progress or finished work.'],
+    evidence:[
+      ['Mira','Mira','衣物图已备好、手机布局已核对、便签文案已写好。还要选一个首页。','Images, phone layout and copy are ready. Pick a home screen.'],
+      ['Ari Desk','Ari Desk','搜索已修复、快捷键已验证、夜间测试进行中。还要选提醒频率。','Search and keyboard checks passed. Nightly checks are running. Choose when to notify.']
+    ],
+    design:['对比三种回来后的第一屏','Compare three ways to catch up'],
+    build:['制作可操作的进展视图','Build a working catch-up view'],
+    plans:[
+      [['区分进展和决定','Separate updates from decisions'],['调整信息顺序','Order the information']],
+      [['接入八条示例进展','Load eight sample updates'],['同步各视图的选择','Sync decisions across views'],['检查清空后的状态','Check the empty state']]
+    ],
+    ready:['三个视图共用同一组进展。做过的选择可以撤销。','The three views share the same updates. Decisions can be undone.']
+  }
+};
+export function task(id, agent, state, project='mira', name, {model,effort}=defaultModel(agent)) {
+  return {id,agent,model,effort,state,project,name,plan:[],step:0,replies:[],draft:'',unread:state==='waiting'};
 }
 export function initial() {
-  const channelDefaults = () => Object.fromEntries(Object.keys(projects).map(key=>[key, defaultModel('agy')]));
-  const tasks = [
-    task('repro', 'agy', 'waiting'), task('check', 'agy', 'running'),
-    task('tracking', 'claude', 'completed'), task('address', 'codex', 'completed'),
-    task('release', 'agy', 'waiting', 'launch'), task('copy', 'claude', 'waiting', 'launch'),
-    task('assets', 'agy', 'completed', 'launch'), task('mail', 'claude', 'waiting', 'support'),
-    task('faq', 'codex', 'completed', 'support')
-  ];
-  return {
-    tasks, project: 'shop', pending: false, scope: new Set(),
-    coordinators:channelDefaults(), quick:channelDefaults(),
-    selection: {country:'FR', coupon:'EU10'},
-    chats: {
-      shop: [
-        { me: ['上次说的地址丢失修好了吗？', 'Did we fix the address reset?'] },
-        { id:'address', text:results.address },
-        { me: ['客服说法国站有一笔订单少收了钱。帮我查查，先别上线冬季系列。', 'Support flagged an undercharge in France. Check it before we launch the winter collection.'] },
-        { id:'tracking', text:results.tracking },
-        { me: ['拿这笔订单试一下。', 'Can you reproduce it with that order?'] },
-        { id:'repro', text:results.repro },
-        { text:['按这笔订单的设置，折后还有 €18 税费，应收 €108。我开了工单 #412。', 'This order should include €18 tax after the discount, for €108 total. I opened issue #412.'] }
-      ],
-      launch: [
-        { me:['冬季系列周末上，先给我看看手机上的首屏。', 'The winter collection drops this weekend. How does it look on mobile?'] },
-        { id:'assets', text:results.assets }, { id:'copy', text:results.copy },
-        { me:['现在可以发了吗？', 'Are we ready to publish?'] },
-        { id:'release', text:results.release }
-      ],
-      support: [
-        { me:['有顾客问，用了优惠码为什么没显示税费？', 'A customer says the tax line disappeared after applying a coupon.'] },
-        { id:'mail', text:results.mail },
-        { me:['先留草稿。帮助中心也写清楚优惠码怎么用。', 'Keep that as a draft. Explain the coupon rules in the help center too.'] },
-        { id:'faq', text:results.faq }
-      ]
-    },
-    drafts:{shop:'',launch:'',support:''}
-  };
+  const state={tasks:[],project:'mira',drafts:{},chats:{},work:{},coordinators:{},quick:{}};
+  for (const [key,scene] of Object.entries(scenes)) {
+    state.coordinators[key]=defaultModel('agy');
+    state.quick[key]=defaultModel('agy');
+    state.drafts[key]='';
+    state.work[key]={variant:1,selected:null,revision:0};
+    const study=task(key+'-study','agy','completed',key,scene.research);
+    const design=task(key+'-design','claude','waiting',key,scene.design);
+    const build=task(key+'-build','codex','completed',key,scene.build);
+    study.result=scene.finding;
+    design.result=scene.reply;
+    build.result=scene.ready;
+    state.tasks.push(design,build,study);
+    state.chats[key]=[{me:scene.intro},{id:study.id,text:study.result},{me:scene.brief},{id:design.id,text:design.result}];
+  }
+  Object.assign(state.work.mira,{look:[1,0,0],outing:0,palette:0});
+  state.work.desk.answers={};
+  return state;
 }
-export function deliver(job, scope) {
-  if (job.id === 'tests') job.result = report(scope);
-  job.state = job.id === 'check' ? 'completed' : 'waiting';
-  job.unread = job.state === 'waiting';
+export function changeLook(work,slot) {
+  work.look[slot]=(work.look[slot]+1)%3;
+}
+export function feedback(project,value) {
+  const text=value.trim();
+  if (/不要|先别|不想|不做|别用|不用|别改|别选|取消|don't|not |wait|hold off/i.test(text)) return;
+  if (project==='mira' && /(便签|第二版|note|\bB\b)/i.test(text) &&
+      /(换装|换一件|换鞋|swap|保留第一版的搭配|第一版的搭配方式)/i.test(text)) return 'mix';
+  if (project==='desk' && /按项目|分组|by project|group/i.test(text) && /决定|决策|拍板|decision/i.test(text)) return 'mix';
+  const choice=text.match(/^(?:就)?(?:选|用|保留|采用|选择)第?([一二三123])版[。！!]?$/);
+  if (choice) return String('一二三123'.indexOf(choice[1])%3);
+  const en=text.match(/^(?:use|choose|pick|keep) (?:option )?([abc])[.!]?$/i);
+  if (en) return String('abc'.indexOf(en[1].toLowerCase()));
+}
+export function revise(state,key,request) {
+  const project=state.project;
+  const scene=scenes[project], work=state.work[project];
+  const mix=key==='mix' || key==='3';
+  const index=mix?3:Number(key);
+  const label=scene.names[index];
+  work.variant=work.selected=index;
+  if (mix) work.hasMix=true;
+  work.revision++;
+  const me=request || (mix?scene.mix:[`就用「${label[0]}」，做成可以试的版本。`,`Use “${label[1]}” for the working prototype.`]);
+  state.chats[project].push({me},{text:mix?scene.follow:
+    [`我会把「${label[0]}」同步给设计和开发，其他方案留着对比。`,`Design and development will use “${label[1]}”. The other options remain available.`]});
+  return ['design','build'].map((role,i)=>{
+    const job=state.tasks.find(j=>j.id===project+'-'+role);
+    job.replies.push({me});
+    job.plan=scene.plans[i];
+    job.state='running';
+    job.step=0;
+    job.unread=false;
+    job.result=null;
+    job.delivery=i ? [`「${label[0]}」可以试了。打开原型验收。`,`“${label[1]}” is ready to try.`] :
+      [`已按「${label[0]}」调整设计。原来的三版都保留了。`,`Design updated to “${label[1]}”. All three original options are saved.`];
+    return job;
+  });
+}
+export function deliver(job) {
+  job.step=job.plan.length;
+  job.result=job.delivery;
+  job.state='waiting';
 }

@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#ffffff">
   <title>Ari Desk · ari.haus</title>
-  <meta name="description" content="在 Ari Desk 里接手结账问题，派活、跟进、验收。Fix a checkout bug with a simulated agent team.">
+  <meta name="description" content="在 Ari Desk 里试穿搭原型、改设计、验收交互。Explore and refine a product with a simulated team.">
   <link rel="icon" href="../assets/ariari-logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="desk-ui.css">
   <link rel="stylesheet" href="desk.css">
 </head>
 <body>
-  <div id="appShell" class="app-shell" data-part="rail-columns">
+  <div id="appShell" class="app-shell tasks-open" data-part="rail-columns">
     <button id="shade" hidden data-action="dismiss" aria-label="Close"></button>
     <aside class="sidebar" id="sidebar">
       <div class="sidebar-head">
@@ -58,7 +58,6 @@
           <div id="composerWrap" class="composer-wrap">
             <form class="composer-outer" id="composer">
               <div class="composer-card">
-                <div class="approval-slot" id="approval"></div>
                 <div class="composer-row">
                   <div class="composer-input-wrap">
                     <div id="promptInput" role="textbox" aria-multiline="true" contenteditable="plaintext-only" data-empty></div>
