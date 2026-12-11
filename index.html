@@ -1,0 +1,139 @@
+<!doctype html>
+<!-- ari.haus 首页。Creator: Yaobii <github.com/yaobii-lab> -->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>Ari · ari.haus</title>
+<meta name="description" content="Ari：同一屋檐下的三个房间。One roof, three rooms.">
+<link rel="icon" href="assets/ariari-logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/base.css">
+<style>
+  body { min-height: 100vh; min-height: 100dvh; display: grid; grid-template-rows: auto 1fr auto;
+    padding: 0 max(20px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(20px, env(safe-area-inset-left)); }
+  header { display: flex; justify-content: space-between; align-items: center; padding: 22px 12px; }
+  .word { font-size: 26px; font-weight: 700; letter-spacing: -0.045em; }
+  main { align-self: center; justify-self: center; width: min(900px, 100%); padding: 16px 0 24px; }
+  h1 { font-size: clamp(25px, 3.5vw, 38px); line-height: 1.35; letter-spacing: -0.02em; font-weight: 600; text-wrap: balance; text-align: center; margin-bottom: clamp(28px, 6vh, 60px); }
+  h1 span { display: block; }
+  h1 .sub { color: var(--muted); font-weight: 400; }
+
+  /* 一座房子：屋顶一条线，三个方形房间共墙，地板是共享记忆 */
+  .house { --wall-w: 2px; position: relative; }
+  .roof { display: block; width: 100%; height: 56px; overflow: visible; }
+  .roof path { fill: none; stroke: var(--wall); stroke-width: var(--wall-w); vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+  .rooms { display: grid; grid-template-columns: repeat(3, 1fr); border: solid var(--wall); border-width: var(--wall-w) var(--wall-w) 0; }
+  .room { position: relative; aspect-ratio: 1; display: flex; flex-direction: column; align-items: flex-start; text-align: left; padding: 24px; background: var(--paper); transition: background-color .25s var(--ease); }
+  .room + .room { border-left: var(--wall-w) solid var(--wall); }
+  .room b { font-size: clamp(24px, 3vw, 32px); font-weight: 600; letter-spacing: -0.03em; }
+  .room .path { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+  .room .line { margin-top: auto; font-size: 14px; color: var(--ink-soft); text-wrap: pretty; }
+  .room .go { margin-top: 12px; font-weight: 600; color: var(--green); }
+  .room .go i { font-style: normal; display: inline-block; transition: transform .25s var(--ease); }
+  .desk { background: var(--bg); }
+  .desk:hover .go i, .desk:focus-visible .go i { transform: translateX(5px); }
+  .quiet b { color: var(--muted); }
+  .quiet .line { opacity: 0; transform: translateY(6px); transition: opacity .25s var(--ease), transform .25s var(--ease); }
+  .quiet .soon { margin-top: 12px; font-size: 13px; color: var(--muted); }
+  .quiet:hover, .quiet:focus-visible, .quiet[aria-expanded="true"] { background: var(--soft); }
+  .quiet:hover .line, .quiet:focus-visible .line, .quiet[aria-expanded="true"] .line { opacity: 1; transform: none; }
+  .room:focus-visible { outline-offset: -6px; }
+
+  /* 地板：Desk 门口留缺口 */
+  .floor { position: relative; height: 46px; border-top: var(--wall-w) solid var(--wall); display: grid; place-items: end center; color: var(--muted); font-size: 13px; }
+  .door { position: absolute; top: calc(-1 * var(--wall-w)); left: calc(100% / 6 - 26px); width: 52px; height: var(--wall-w); background: var(--bg); }
+  .door::before, .door::after { content: ""; position: absolute; top: -4px; width: var(--wall-w); height: 10px; background: var(--wall); }
+  .door::before { left: -2px; } .door::after { right: -2px; }
+  /* Ari 是那个点，指到哪间就走到哪间门口 */
+  .dot { position: absolute; top: 10px; left: calc(100% / 6 - 7px); width: 14px; height: 14px; border-radius: 50%; background: var(--pink); transition: left .5s var(--ease), top .5s var(--ease); }
+  .house[data-at="home"] .dot { left: calc(50% - 7px); }
+  .house[data-at="design"] .dot { left: calc(500% / 6 - 7px); }
+  footer { padding: 20px 12px; font-size: 12.5px; color: var(--muted); display: flex; justify-content: space-between; gap: 12px; }
+  footer a:hover { color: var(--ink); }
+
+  @media (max-width: 680px) {
+    header { padding: 12px 0; }
+    h1 { text-align: left; font-size: 25px; margin-bottom: 20px; }
+    .roof { height: 30px; }
+    .rooms { grid-template-columns: 1fr; border-bottom-width: var(--wall-w); }
+    .room { aspect-ratio: auto; min-height: 138px; padding: 16px 18px; }
+    .room + .room { border-left: 0; border-top: var(--wall-w) solid var(--wall); }
+    .room .line { margin-top: 12px; }
+    .room .go, .quiet .soon { margin-top: 6px; }
+    .floor { border-top: 0; height: 40px; }
+    .door, .dot { display: none; }
+    .desk::after { content: ""; position: absolute; top: 18px; right: 18px; width: 12px; height: 12px; border-radius: 50%; background: var(--pink); }
+    footer { padding: 14px 0; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <span class="word" translate="no">Ari</span>
+  <div class="lang" role="group" aria-label="Language">
+    <button type="button" data-set-lang="zh" lang="zh-CN">中</button><span aria-hidden="true">/</span><button type="button" data-set-lang="en" lang="en">EN</button>
+  </div>
+</header>
+
+<main>
+  <h1>
+    <span data-zh="同一屋檐下的三个房间" data-en="Three rooms under one roof">同一屋檐下的三个房间</span>
+    <span class="sub" data-zh="做产品快，过日子稳，创作归自己" data-en="Build fast, live in order, keep your craft yours">做产品快，过日子稳，创作归自己</span>
+  </h1>
+
+  <div class="house" data-at="desk">
+    <svg class="roof" viewBox="0 0 900 56" preserveAspectRatio="none" aria-hidden="true"><path d="M-14 55 L450 2 L914 55"/></svg>
+    <div class="rooms">
+      <a class="room desk" href="./desk/" data-room="desk">
+        <b translate="no">Desk</b><span class="path" translate="no">ari.haus/desk</span>
+        <span class="line" data-zh="一句话派给多个 agent，回来集中验收" data-en="Hand one sentence to several agents, review it all in one place">一句话派给多个 agent，回来集中验收</span>
+        <span class="go"><span data-zh="进去试试" data-en="Step inside">进去试试</span> <i aria-hidden="true">→</i></span>
+      </a>
+      <button type="button" class="room quiet" data-room="home" aria-expanded="false">
+        <b translate="no">Home</b><span class="path" translate="no">ari.haus/home</span>
+        <span class="line" data-zh="安放待办、目标和学习的地方" data-en="Where your to-dos, goals and learning settle">安放待办、目标和学习的地方</span>
+        <span class="soon" data-zh="还在布置" data-en="Coming later">还在布置</span>
+      </button>
+      <button type="button" class="room quiet" data-room="design" aria-expanded="false">
+        <b translate="no">Design</b><span class="path" translate="no">ari.haus/design</span>
+        <span class="line" data-zh="想法和拍板留在你手里的画布" data-en="A canvas where the idea and the final call stay with you">想法和拍板留在你手里的画布</span>
+        <span class="soon" data-zh="还在布置" data-en="Coming later">还在布置</span>
+      </button>
+    </div>
+    <div class="floor">
+      <span class="door" aria-hidden="true"></span><span class="dot" aria-hidden="true"></span>
+      <span data-zh="三间房共用一份记忆" data-en="One memory, shared by all three">三间房共用一份记忆</span>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <span translate="no">ari.haus</span>
+  <a href="https://github.com/yaobii-lab" rel="noopener">GitHub</a>
+</footer>
+
+<script src="assets/i18n.js"></script>
+<script>
+  (function () {
+    var house = document.querySelector('.house');
+    var rooms = document.querySelectorAll('.room');
+    var open = function () { var el = document.querySelector('.quiet[aria-expanded="true"]'); return el ? el.dataset.room : 'desk'; };
+    rooms.forEach(function (room) {
+      var enter = function () { house.dataset.at = room.dataset.room; };
+      var leave = function () { house.dataset.at = open(); };
+      room.addEventListener('pointerenter', enter);
+      room.addEventListener('focus', enter);
+      room.addEventListener('pointerleave', leave);
+      room.addEventListener('blur', leave);
+      if (room.classList.contains('quiet')) room.addEventListener('click', function () {
+        var next = room.getAttribute('aria-expanded') !== 'true';
+        rooms.forEach(function (r) { if (r.classList.contains('quiet')) r.setAttribute('aria-expanded', 'false'); });
+        room.setAttribute('aria-expanded', String(next));
+        house.dataset.at = next ? room.dataset.room : 'desk';
+      });
+    });
+  })();
+</script>
+</body>
+</html>

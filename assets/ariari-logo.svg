@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="100 100 824 824" width="256" height="256" role="img" aria-label="Ari Desk">
+  <!-- Ari Desk 图标「两声 ari」· Creator: Yaobii <github.com/yaobii-lab> -->
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="#e8eebf"/>
+  <g transform="translate(512 548) scale(3.1) translate(-394 -152)">
+    <g transform="translate(347 152) rotate(-13) scale(1.52)">
+      <path d="M9 -34C35 -32 41 -8 33 14C26 35 4 40 -17 32C-38 24 -41 3 -33 -17C-25 -36 -7 -37 8 -35C14 -35 19 -40 19 -45C19 -49 24 -49 24 -44C24 -38 20 -34 15 -32Z" fill="#284c43"/>
+      <path d="M-11 -9V-2 M11 -9V-2 M-7 9Q0 16 7 9" stroke="#fff8e8" stroke-width="6.8" stroke-linecap="round" fill="none"/>
+    </g>
+    <g transform="translate(441 151) rotate(11) scale(1.38)">
+      <path d="M9 -34C35 -32 41 -8 33 14C26 35 4 40 -17 32C-38 24 -41 3 -33 -17C-25 -36 -7 -37 8 -35C14 -35 19 -40 19 -45C19 -49 24 -49 24 -44C24 -38 20 -34 15 -32Z" fill="#dc879c"/>
+      <path d="M-11 -9V-2 M11 -9V-2 M-7 9Q0 16 7 9" stroke="#1d3a32" stroke-width="6.8" stroke-linecap="round" fill="none"/>
+    </g>
+  </g>
+</svg>

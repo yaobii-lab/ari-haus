@@ -1,0 +1,44 @@
+/* ari.haus 共享 Token。Creator: Yaobii <github.com/yaobii-lab> */
+:root {
+  --bg: #ffffff;
+  --paper: #faf9f6;
+  --soft: #f4f3ef;
+  --ink: #141413;
+  --ink-soft: #3d3d3a;
+  --muted: #6e6d67;
+  --line: rgba(20, 20, 19, 0.075);
+  --line-strong: rgba(20, 20, 19, 0.14);
+  --wall: #26261f;
+  --green: #284c43;
+  --pink: #dc879c;
+  --accent: #3d3135;
+  --accent-hover: #271f22;
+  --agy-bg: #eaf5e6; --agy-ink: #2c5c34; --agy-dot: #58a24a;
+  --claude-bg: #fceee2; --claude-ink: #8a481e; --claude-dot: #d77a3f;
+  --codex-bg: #f2eaf8; --codex-ink: #5b3a73; --codex-dot: #8d64b3;
+  --shadow: 0 10px 30px rgba(20, 20, 19, 0.06), 0 1px 2px rgba(20, 20, 19, 0.04);
+  --font: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", sans-serif;
+  --mono: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { color-scheme: light; -webkit-text-size-adjust: 100%; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font: 14.5px/1.55 var(--font);
+  -webkit-font-smoothing: antialiased;
+}
+button, input { font: inherit; color: inherit; }
+button { background: none; border: 0; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+button:disabled { cursor: default; }
+a { color: inherit; text-decoration: none; touch-action: manipulation; }
+:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.lang { display: inline-flex; align-items: center; gap: 2px; color: var(--muted); font-size: 13px; white-space: nowrap; }
+.lang button { padding: 6px; min-width: 30px; color: var(--muted); border-radius: 6px; }
+.lang button:hover { color: var(--ink); }
+.lang button[aria-pressed="true"] { color: var(--ink); font-weight: 600; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}

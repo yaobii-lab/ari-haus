@@ -1,0 +1,64 @@
+<!doctype html>
+<!-- ari.haus/desk 可点交互沙盒。Creator: Yaobii <github.com/yaobii-lab> -->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>Ari Desk · ari.haus</title>
+<meta name="description" content="Ari Desk 交互沙盒：派活、验收、插话。Try dispatching, reviewing and steering agents.">
+<link rel="icon" href="../assets/ariari-logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/base.css">
+<link rel="stylesheet" href="desk.css">
+</head>
+<body>
+<a class="skip sr-only" href="#stage" data-zh="跳到沙盒" data-en="Skip to sandbox">跳到沙盒</a>
+<header class="top">
+  <a class="back" href="../">← <span translate="no">ari.haus</span></a>
+  <div class="brand">
+    <img src="../assets/ariari-logo.svg" alt="" width="28" height="28">
+    <h1 translate="no">Ari Desk</h1>
+    <p data-zh="在一张桌上指挥你已经订阅的 agent" data-en="Run the agents you already pay for, from one desk">在一张桌上指挥你已经订阅的 agent</p>
+  </div>
+  <nav class="tabs" role="tablist" aria-label="Scenes">
+    <button type="button" role="tab" id="tab-dispatch" data-scene="dispatch" aria-controls="stage" data-zh="一句话派活" data-en="Dispatch">一句话派活</button>
+    <button type="button" role="tab" id="tab-harvest" data-scene="harvest" aria-controls="stage" data-zh="集中验收" data-en="Review">集中验收</button>
+    <button type="button" role="tab" id="tab-steer" data-scene="steer" aria-controls="stage" data-zh="中途插话" data-en="Steer">中途插话</button>
+  </nav>
+  <div class="lang" role="group" aria-label="Language">
+    <button type="button" data-set-lang="zh" lang="zh-CN">中</button><span aria-hidden="true">/</span><button type="button" data-set-lang="en" lang="en">EN</button>
+  </div>
+</header>
+
+<main>
+  <div class="window" id="stage" role="tabpanel" tabindex="-1">
+    <aside class="rail" id="rail"></aside>
+    <section class="chat">
+      <div class="chat-head" id="chatHead"></div>
+      <div class="feed" id="feed"></div>
+      <p class="sr-only" id="status" role="status"></p>
+      <form class="composer" id="composer" autocomplete="off">
+        <div class="chips" id="chips"></div>
+        <div class="box">
+          <label class="sr-only" for="input" data-zh="消息" data-en="Message">消息</label>
+          <input id="input" name="message">
+          <button type="submit" class="primary" data-zh="发送" data-en="Send">发送</button>
+        </div>
+      </form>
+    </section>
+    <aside class="panel" id="panel"></aside>
+  </div>
+</main>
+
+<footer class="bottom">
+  <div>
+    <h2 data-zh="在你自己的电脑上跑" data-en="Runs on your own machine">在你自己的电脑上跑</h2>
+    <p data-zh="代码和记录留在本地，开源版本整理中。上面的项目和数据是虚构的。" data-en="Code and history stay local. The open-source release is being prepared. The project and data above are fictional.">代码和记录留在本地，开源版本整理中。上面的项目和数据是虚构的。</p>
+  </div>
+  <a class="ghost" href="https://github.com/yaobii-lab" rel="noopener" data-zh="在 GitHub 关注" data-en="Follow on GitHub">在 GitHub 关注</a>
+</footer>
+
+<script src="../assets/i18n.js"></script>
+<script src="desk.js"></script>
+</body>
+</html>
