@@ -4,7 +4,20 @@ button, a { -webkit-tap-highlight-color:transparent; }
 button:focus-visible,a:focus-visible { outline:2px solid var(--st-running); outline-offset:-2px; }
 .brand, .choice { text-decoration:none; color:inherit; }
 .rail-head-btn { font-size:11px; }
-.channel-pill-icon { color:#5b8ec9; }
+/* Project colors follow Desk's channel palette across the rail and switcher. */
+.channel-mark { display:grid; place-items:center; flex:none; }
+.channel-mark[data-project="leaf"] { color:#3c8d5b; }
+.channel-mark[data-project="menu"] { color:var(--claude-dot); }
+.channel-icon-btn .channel-mark, .choice .channel-mark {
+  width:22px;
+  height:22px;
+  border-radius:7px;
+  background:color-mix(in srgb, currentColor 12%, transparent);
+}
+.rail-top-nav-icon svg { width:17px; height:17px; }
+.rail-top-nav-item[data-action="search"] .rail-top-nav-icon { color:var(--st-running); }
+.rail-top-nav-item[data-action="tickets"] .rail-top-nav-icon { color:var(--st-input); }
+.rail-top-nav-item[data-action="library"] .rail-top-nav-icon { color:var(--codex-dot); }
 .channel-model-btn { pointer-events:none; }
 .channel-sec-head { cursor:default; }
 .agent-glyph { display:block; flex:none; }

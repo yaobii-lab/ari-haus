@@ -9,7 +9,6 @@ export const icons = {
   "sessions": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 2.5h8a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H7l-4.5 2.4v-3A2 2 0 0 1 2 9.5v-5a2 2 0 0 1 2-2Z\"></path></svg>",
   "artifacts": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m8 1.8 5.5 3.1v6.2L8 14.2l-5.5-3.1V4.9L8 1.8Zm-5.5 3.1L8 8l5.5-3.1M8 8v6.2\"></path></svg>",
   "close": "<svg width=\"14\" height=\"14\" viewBox=\"0 0 16 16\" fill=\"none\" aria-hidden=\"true\"><path d=\"M4 4l8 8M12 4l-8 8\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\"></path></svg>",
-  "pin": "<svg width=\"15\" height=\"15\" viewBox=\"0 0 16 16\" fill=\"none\" aria-hidden=\"true\"><path d=\"M8 14s4.5-4.1 4.5-7.6a4.5 4.5 0 0 0-9 0C3.5 9.9 8 14 8 14z\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linejoin=\"round\"></path><circle cx=\"8\" cy=\"6.4\" r=\"1.6\" stroke=\"currentColor\" stroke-width=\"1.4\"></circle></svg>",
   "all": "<svg width=\"15\" height=\"15\" viewBox=\"0 0 16 16\" fill=\"none\" aria-hidden=\"true\"><path d=\"M8 2.5l5.5 2.8L8 8.1 2.5 5.3 8 2.5z\" stroke=\"currentColor\" stroke-width=\"1.35\" stroke-linejoin=\"round\"></path><path d=\"M2.5 8.2L8 11l5.5-2.8M2.5 11L8 13.8l5.5-2.8\" stroke=\"currentColor\" stroke-width=\"1.35\" stroke-linejoin=\"round\"></path></svg>",
   "send": "<svg class=\"send-icon\" width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" aria-hidden=\"true\"> <path d=\"M14 3v4a2 2 0 0 1-2 2H2m0 0 4-4m-4 4 4 4\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path> </svg>",
   "enter": "<svg width=\"15\" height=\"15\" viewBox=\"0 0 16 16\" fill=\"none\" aria-hidden=\"true\"><path d=\"M13 3.5v4a2 2 0 0 1-2 2H3.5m0 0 3.2-3.2M3.5 9.5l3.2 3.2\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>",
@@ -20,4 +19,17 @@ export const icons = {
   "thread": "<svg width=\"14\" height=\"14\" viewBox=\"0 0 16 16\" fill=\"none\" aria-hidden=\"true\"><path d=\"M2.8 12.2a6.5 6.5 0 1 1 5.2 2.5H1.6l1.2-2.5Z\" stroke=\"currentColor\" stroke-width=\"1.45\" stroke-linejoin=\"round\"></path></svg>",
   "plus": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" aria-hidden=\"true\"><path d=\"M8 2v12M2 8h12\" stroke=\"currentColor\" stroke-width=\"1.5\"></path></svg>",
   "back": "<svg width=\"14\" height=\"14\" viewBox=\"0 0 16 16\" fill=\"none\" aria-hidden=\"true\"><path d=\"M10 3.5L5.5 8l4.5 4.5\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>"
+};
+
+// Channel marks use the same 16-unit grid as the Desk controls.
+export const channelMarks = {
+  leaf: `<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+    <path d="M8 14v-3C8 6 11 3 14.5 2.5 14.5 7 12.5 9 8 9" fill="currentColor" fill-opacity=".24"/>
+    <path d="M8 12C4 12 1.8 10 1.5 6 5.7 6 8 8 8 12Z" fill="currentColor" fill-opacity=".16"/>
+  </svg>`,
+  menu: `<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+    <path d="M2.2 2v3.6a2.2 2.2 0 0 0 4.4 0V2M4.4 2v3.6m0 2.2V14"/>
+    <ellipse cx="11.6" cy="5.2" rx="2.35" ry="3.4" fill="currentColor" fill-opacity=".2"/>
+    <path d="M11.6 8.6V14"/>
+  </svg>`
 };

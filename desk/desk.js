@@ -1,4 +1,4 @@
-import { icons } from './icons.js';
+import { icons, channelMarks } from './icons.js';
 import { agents, projects, modes, labels, initial, ask, approve, accepted, task, deliver } from './simulation.js';
 
 const { t } = window.i18n;
@@ -46,6 +46,9 @@ function layout() {
   $('tasksBtn').classList.toggle('on', panel);
   $('tasksBtn').setAttribute('aria-pressed', panel);
 }
+function channelMark(key) {
+  return `<span class="channel-mark" data-project="${key}">${channelMarks[key]}</span>`;
+}
 function nav() {
   const navItems = {new:newLabel,search:searchLabel,tickets:tabs.tickets,library:tabs.artifacts};
   $('railTopNav').innerHTML = Object.entries(navItems).map(([name,label]) =>
@@ -56,7 +59,7 @@ function nav() {
     const active = key === state.project ? ' active' : '';
     const count = state.tasks.filter(job => job.project === key && job.state !== 'completed').length;
     return `<div class="channel-item${active}">
-      ${btn('project',icons.pin,'channel-icon-btn',key,`aria-label="${t(label)}"`)}
+      ${btn('project',channelMark(key),'channel-icon-btn',key,`aria-label="${t(label)}"`)}
       ${btn('project',`<span class="channel-text"><span class="channel-name">${t(label)}</span></span>`,'channel-row'+active,key)}
       ${count ? `<div class="channel-tail">${btn('jobs',`<span class="capsule-count">${count}</span>`,'channel-capsule is-pending-count',key)}</div>` : ''}
     </div>`;
@@ -65,7 +68,7 @@ function nav() {
     ${btn('search',`<span class="channel-icon">${icons.all}</span><span class="channel-name">Everything</span>`,'channel-row')}</div>
     <section class="channel-sec"><div class="channel-sec-bar"><span class="channel-sec-head">${t(['其他','Other'])}</span></div>
     <div class="channel-sec-body">${rows}</div></section></nav>`;
-  $('sessionHeading').innerHTML = btn('projects', `<span class="channel-pill-icon">${icons.pin}</span><span class="channel-pill-name">#${t(projects[state.project])}</span>⌄`, 'channel-pill-btn') +
+  $('sessionHeading').innerHTML = btn('projects', `<span class="channel-pill-icon">${channelMark(state.project)}</span><span class="channel-pill-name">#${t(projects[state.project])}</span>⌄`, 'channel-pill-btn') +
     `<span class="channel-pill-btn channel-model-btn">${glyph('agy')}</span>`;
   $('rightPanelBar').innerHTML = '<div class="duet-pill-tabs right-switch-group">' +
     Object.entries(tabs).map(([name,label]) => icon('tab',label,name,'duet-pill-tab right-switch-tab'+(name===tab?' active':''),name,`aria-pressed="${tab===name}"`)).join('') +
@@ -426,7 +429,7 @@ function popup(kind) {
     body=`<input id="query" type="search" autofocus aria-label="${t(title)}" placeholder="${t(['搜索所有频道的任务','Search tasks across channels'])}"><div id="results"></div>`;
   } else if (kind==='projects') {
     title=['频道','Channels'];
-    body=Object.entries(projects).map(([k,v])=>btn('project','#'+t(v),'choice',k)).join('');
+    body=Object.entries(projects).map(([k,v])=>btn('project',channelMark(k)+'#'+t(v),'choice',k)).join('');
   } else if (kind==='engine') {
     title=['选择引擎','Choose an agent'];
     body=Object.entries(agents).map(([k,v])=>btn('provider',glyph(k)+' '+v,'choice',k)).join('');
