@@ -1,3 +1,4 @@
+import { initMobile } from './mobile.js';
 // All project data, replies and progress live in this tab. No API or model calls.
 export const agents = { claude: 'Claude', codex: 'Codex', agy: 'AGY' };
 // Sample choices from Desk's providers/presets.ts, independent of installed clients.
@@ -11,9 +12,9 @@ export const efforts = {agy:standard, claude:standard, codex:[...standard, 'Extr
 export function defaultModel(agent) {
   return {agent, model:models[agent][0], effort:agent==='agy'?'Medium':'High'};
 }
-export const projects = {mira:'Mira',desk:'Ari Desk'};
+export const projects = {mobile:'Desk Mobile',mira:'Mira',desk:'Ari Desk'};
 export const labels = {
-  running:['正在处理','In progress'], waiting:['待审阅','Review'], completed:['已完成','Completed']
+  queued:['待开始','Queued'], running:['正在处理','In progress'], waiting:['待审阅','Review'], completed:['已完成','Completed']
 };
 export const scenes = {
   mira:{
@@ -66,7 +67,8 @@ export function task(id, agent, state, project='mira', name, {model,effort}=defa
   return {id,agent,model,effort,state,project,name,plan:[],step:0,replies:[],draft:'',unread:state==='waiting'};
 }
 export function initial() {
-  const state={tasks:[],project:'mira',drafts:{},chats:{},work:{},coordinators:{},quick:{}};
+  const state={flips:new Set(),tasks:[],project:'mobile',drafts:{},chats:{},work:{},coordinators:{},quick:{}};
+  initMobile(state,task,defaultModel);
   for (const [key,scene] of Object.entries(scenes)) {
     state.coordinators[key]=defaultModel('agy');
     state.quick[key]=defaultModel('agy');
@@ -75,6 +77,9 @@ export function initial() {
     const study=task(key+'-study','agy','completed',key,scene.research);
     const design=task(key+'-design','claude','waiting',key,scene.design);
     const build=task(key+'-build','codex','completed',key,scene.build);
+    study.role='scout';
+    design.role='design';
+    build.role='backend';
     study.result=scene.finding;
     design.result=scene.reply;
     build.result=scene.ready;
@@ -89,6 +94,7 @@ export function changeLook(work,slot) {
   work.look[slot]=(work.look[slot]+1)%3;
 }
 export function feedback(project,value) {
+  if (!scenes[project]) return;
   const text=value.trim();
   if (/不要|先别|不想|不做|别用|不用|别改|别选|取消|don't|not |wait|hold off/i.test(text)) return;
   if (project==='mira' && /(便签|第二版|note|\bB\b)/i.test(text) &&
@@ -99,8 +105,7 @@ export function feedback(project,value) {
   const en=text.match(/^(?:use|choose|pick|keep) (?:option )?([abc])[.!]?$/i);
   if (en) return String('abc'.indexOf(en[1].toLowerCase()));
 }
-export function revise(state,key,request) {
-  const project=state.project;
+export function revise(state,key,request,project=state.project) {
   const scene=scenes[project], work=state.work[project];
   const mix=key==='mix' || key==='3';
   const index=mix?3:Number(key);

@@ -1,0 +1,82 @@
+/* Ari Desk 团队头像 · 工作状态动效
+ * 用法：<span class="ta" data-state="idle|working|thinking|waiting|stuck"> + avatars.js 生成的内联 SVG。
+ * 动的只有头像自己的层：帽子、头、眼睑、瞳孔、汗滴。不整图缩放。
+ * 每个状态先有一个「静态姿势」，动效只是叠在姿势上的节奏；少动效模式下只留姿势，状态照样分得清。
+ * 位移单位是头像的 200 坐标；--a 按显示尺寸放大幅度，小图上也看得见。
+ * Creator: Yaobii <github.com/yaobii-lab>
+ */
+.ta { --a: 1; display: inline-block; position: relative; flex: none; line-height: 0; }
+.ta .ta-svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.ta[data-px="24"] { --a: 1.9; }
+.ta[data-px="36"] { --a: 1.45; }
+.ta[data-px="128"] { --a: .85; }
+
+.ta .head, .ta .hatw { transform-box: view-box; transform-origin: 100px 176px; }
+.ta .hat { transform-box: view-box; transition: transform .42s cubic-bezier(.3, 1.4, .5, 1); }
+.ta .pupil, .ta .lid, .ta .lidl { transition: transform .24s cubic-bezier(.2, .8, .2, 1); }
+.ta .eye-n, .ta .eye-x, .ta .fx-sweat { transition: opacity .16s ease; }
+
+/* 闲置：完全静止。鼠标移上去眨一下眼、帽子轻跳一下。 */
+.ta:hover .lid, .ta:hover .lidl { animation: ta-blink .34s .06s ease-in-out 1; }
+.ta[data-state="idle"]:hover .hat { animation: ta-hop .46s cubic-bezier(.3, 0, .3, 1) 1; }
+
+/* 干活中：帽檐往前压、眼睑压低盯着手上的活，帽子两下一组地点，像在敲键盘。 */
+.ta[data-state="working"] .pupil { transform: translate(-3px, 3px); }
+.ta[data-state="working"] .lid, .ta[data-state="working"] .lidl { transform: translateY(2px); }
+.ta[data-state="working"] .hat { transform: translateY(3px) rotate(5deg); }
+.ta[data-state="working"] .hat { animation: ta-tap 1.5s cubic-bezier(.3, 0, .3, 1) infinite; }
+.ta[data-state="working"] .head { animation: ta-nod 1.5s cubic-bezier(.3, 0, .3, 1) infinite; }
+
+/* 想事 / 调研中：眼睑抬起、眼珠往上来回扫，整颗头带着帽子慢慢左右歪。 */
+.ta[data-state="thinking"] .lid, .ta[data-state="thinking"] .lidl { transform: translateY(-6px); }
+.ta[data-state="thinking"] .pupil { transform: translate(-9px, -8px); animation: ta-scan 5s ease-in-out infinite; }
+.ta[data-state="thinking"] .head, .ta[data-state="thinking"] .hatw { transform: rotate(-4deg); animation: ta-ponder 5s ease-in-out infinite; }
+.ta[data-state="thinking"] .spark { transform-box: fill-box; transform-origin: center; animation: ta-twinkle 2.5s ease-in-out infinite; }
+
+/* 等你拍板：眼睛睁开直视你，隔一会儿抬一下帽子打招呼；平时帽子不动。 */
+.ta[data-state="waiting"] .lid, .ta[data-state="waiting"] .lidl { transform: translateY(-10px); }
+.ta[data-state="waiting"] .pupil { transform: translate(-5px, -3px); }
+.ta[data-state="waiting"] .hat { transform: translateY(-6px) rotate(-6deg); animation: ta-doff 3.6s cubic-bezier(.3, 0, .2, 1) infinite; }
+
+/* 卡住了：帽子歪着滑下来压住一只眼，眼睛挤成 > <，冒一滴汗。进来时晃一下，之后不动。 */
+.ta[data-state="stuck"] .eye-n { opacity: 0; }
+.ta[data-state="stuck"] .eye-x, .ta[data-state="stuck"] .fx-sweat { opacity: 1; }
+.ta[data-state="stuck"] .hat { transform: translate(8px, 12px) rotate(14deg); }
+.ta[data-state="stuck"] .head { transform: rotate(3deg); animation: ta-shake .5s ease-in-out 1; }
+.ta[data-state="stuck"] .fx-sweat { transform-box: fill-box; transform-origin: top; animation: ta-drip 2.8s ease-in 1; }
+
+@keyframes ta-blink { 0%, 100% { transform: none; } 45%, 55% { transform: translateY(17px); } }
+@keyframes ta-hop { 0%, 100% { transform: none; } 40% { transform: translateY(calc(var(--a) * -7px)) rotate(calc(var(--a) * -3deg)); } 70% { transform: translateY(1px); } }
+@keyframes ta-tap {
+  0%, 46%, 100% { transform: translateY(3px) rotate(5deg); }
+  10% { transform: translateY(calc(3px - var(--a) * 5px)) rotate(calc(5deg - var(--a) * 2.5deg)); }
+  20% { transform: translateY(3.5px) rotate(5deg); }
+  28% { transform: translateY(calc(3px - var(--a) * 3.5px)) rotate(calc(5deg - var(--a) * 1.5deg)); }
+  38% { transform: translateY(3.5px) rotate(5deg); }
+}
+@keyframes ta-nod { 0%, 46%, 100% { transform: none; } 20%, 38% { transform: translateY(calc(var(--a) * 1.2px)); } }
+@keyframes ta-scan { 0%, 100% { transform: translate(-9px, -8px); } 45%, 55% { transform: translate(2px, -8px); } }
+@keyframes ta-ponder { 0%, 100% { transform: rotate(calc(var(--a) * -3.5deg)); } 50% { transform: rotate(calc(var(--a) * 3.5deg)); } }
+@keyframes ta-twinkle { 0%, 100% { transform: scale(1) rotate(0); } 50% { transform: scale(1.25) rotate(45deg); } }
+@keyframes ta-doff {
+  0%, 52%, 100% { transform: translateY(-6px) rotate(-6deg); }
+  64%, 78% { transform: translateY(calc(var(--a) * -16px)) rotate(calc(var(--a) * -14deg)); }
+}
+@keyframes ta-shake { 0%, 100% { transform: rotate(3deg); } 25% { transform: rotate(-4deg); } 50% { transform: rotate(6deg); } 75% { transform: rotate(0); } }
+@keyframes ta-drip { 0% { transform: translateY(-6px) scale(.4); opacity: 0; } 15% { transform: none; opacity: 1; } }
+
+/* 可选：叠加 11/28 定的外圈（要你 = 橙圈慢慢呼吸，出错 = 红圈不动）。 */
+.rings .ta[data-state="waiting"]::after, .rings .ta[data-state="stuck"]::after {
+  content: ""; position: absolute; left: 7%; top: 15%; width: 86%; height: 86%; border-radius: 50%;
+  box-shadow: 0 0 0 max(1.5px, calc(var(--px, 36) * .045px)) var(--ring); pointer-events: none;
+}
+.rings .ta[data-state="waiting"] { --ring: #f08a24; }
+.rings .ta[data-state="stuck"] { --ring: #e5483b; }
+.rings .ta[data-state="waiting"]::after { animation: ta-breathe 2.4s ease-in-out infinite; }
+@keyframes ta-breathe { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
+
+/* 少动效：去掉所有循环和一次性动画，只留各状态的静态姿势。 */
+@media (prefers-reduced-motion: reduce) {
+  .ta *, .ta::after { animation: none !important; transition: none !important; }
+}
+.reduce-motion .ta *, .reduce-motion .ta::after { animation: none !important; transition: none !important; }

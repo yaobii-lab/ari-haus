@@ -1,5 +1,6 @@
 // Inline controls from the Ari Desk interface.
 export const icons = {
+  team: `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"><rect x="2.6" y="3.4" width="10.8" height="11" rx="2"/><path d="M8 1v3M5.5 12c0-2.6 5-2.6 5 0"/><circle cx="8" cy="7.3" r="1.4"/></svg>`,
   "new": "<svg width=\"15\" height=\"15\" viewBox=\"0 0 16 16\" fill=\"none\"><path d=\"M8 3.2v9.6M3.2 8h9.6\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\"></path></svg>",
   "search": "<svg width=\"15\" height=\"15\" viewBox=\"0 0 16 16\" fill=\"none\"><circle cx=\"7\" cy=\"7\" r=\"4.6\" stroke=\"currentColor\" stroke-width=\"1.45\"></circle><path d=\"m10.5 10.5 3 3\" stroke=\"currentColor\" stroke-width=\"1.45\" stroke-linecap=\"round\"></path></svg>",
   "tickets": "<svg width=\"15\" height=\"15\" viewBox=\"0 0 16 16\" fill=\"none\"><rect x=\"2.2\" y=\"3.6\" width=\"11.6\" height=\"8.8\" rx=\"1.7\" stroke=\"currentColor\" stroke-width=\"1.35\"></rect><path d=\"M9.8 3.8v8.4\" stroke=\"currentColor\" stroke-width=\"1.25\" stroke-dasharray=\"1.8 1.8\" stroke-linecap=\"round\"></path><path d=\"M4.6 6.7h3.2M4.6 9.3h2.3\" stroke=\"currentColor\" stroke-width=\"1.3\" stroke-linecap=\"round\"></path></svg>",
@@ -23,6 +24,7 @@ export const icons = {
 
 // Channel marks use the same 16-unit grid as the Desk controls.
 export const channelMarks = {
+  mobile: `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35"><rect x="3.4" y="1.2" width="9.2" height="13.6" rx="2.2" fill="currentColor" fill-opacity=".13"/><path d="M6.5 3.3h3M7 12.6h2" stroke-linecap="round"/></svg>`,
   mira: `<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
     <path d="M6 2.4c.4 2.3 3.6 2.3 4 0l4.7 2.4-1.3 3.4-2-.8v6.2H4.6V7.4l-2 .8-1.3-3.4Z" fill="currentColor" fill-opacity=".14"/>
   </svg>`,

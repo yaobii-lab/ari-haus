@@ -1,3 +1,7 @@
+import '../assets/i18n.js';
+import { advanceMobile, assign } from './mobile.js';
+import { mobileCard, mobileLinks, mobileOutput } from './mobile-view.js';
+import { badgeRow, wall, roleName } from './team/team.js';
 import { icons, channelMarks } from './icons.js';
 import { agents, models, efforts, defaultModel, projects, labels, initial, task, deliver, scenes, feedback, revise } from './simulation.js';
 import { preview, interact, research } from './prototypes.js';
@@ -15,14 +19,21 @@ const find = id => state.tasks.find(job => job.id === id);
 const belongs = job => job.project === state.project;
 const work = () => state.work[state.project];
 const current = role => find(state.project+'-'+role);
-const canReview = job => job.state!=='running' && !job.draftOnly;
-const statusText = job => job.draftOnly ? t(['草稿','Draft']) : t(labels[job.state]);
+const isMobileCase = job => job.project==='mobile' && !job.draftOnly;
+const canReview = job => isMobileCase(job) ? job.role==='judge' && state.work.mobile.phase===5 : job.state!=='running' && !job.draftOnly;
+function statusText(job) {
+  if (job.draftOnly) return t(['草稿','Draft']);
+  if (isMobileCase(job) && job.role==='judge' && job.state==='queued') {
+    return state.work.mobile.phase===3?t(['等后端修复','Awaiting fix']):t(['等前后端交付','Awaiting both outputs']);
+  }
+  return t(labels[job.state]);
+}
 const stack = () => state.chats[state.project];
 const main = $('promptInput');
 const shell = $('appShell');
 const dialog = $('dialog');
 const pane = $('tasksPanel');
-const tabs = {sessions:['会话','Sessions'],tickets:['工单','Tickets'],artifacts:['资料库','Library']};
+const tabs = {sessions:['会话','Sessions'],tickets:['工单','Tickets'],artifacts:['资料库','Library'],team:['团队工牌','Team badges']};
 const filters = {today:['今天','Today'],todo:['待办','To do'],done:['已解决','Resolved']};
 const closeLabel = ['关闭','Close'];
 const newLabel = ['新建','New'];
@@ -71,6 +82,11 @@ function channelModel() {
 function taskModels(job) {
   const config = job || state.quick[state.project];
   const {agent} = config;
+  if (job && isMobileCase(job)) {
+    const content=glyph(agent)+modelChip(config);
+    return job.state==='queued' && !work().phase ? btn('assign',content+caret,'meta-chip td-model-chip task-model-chip',job.id) :
+      `<span class="meta-chip static task-model-chip" title="${modelText(job)}">${content}</span>`;
+  }
   const provider = trigger('engine',glyph(agent)+`<span>${agents[agent]}</span>`+caret,
     'meta-chip td-model-chip quick-add-provider-chip',t(providerLabel)+' · '+agents[agent]);
   return (job?'':provider)+trigger(job?'task':'quick',(job?glyph(agent):'')+modelChip(config)+caret,
@@ -132,7 +148,7 @@ function pick(kind) {
   };
 }
 function nav() {
-  const navItems = {new:newLabel,search:searchLabel,tickets:tabs.tickets,library:tabs.artifacts};
+  const navItems = {new:newLabel,search:searchLabel,tickets:tabs.tickets,library:tabs.artifacts,team:tabs.team};
   $('railTopNav').innerHTML = Object.entries(navItems).map(([name,label]) =>
     btn(name, `<span class="rail-top-nav-icon">${icons[name]}</span><span class="rail-top-nav-label">${t(label)}</span>`+
       (name === 'search' ? '<kbd class="rail-top-nav-kbd">⌘K</kbd>' : ''),
@@ -177,12 +193,14 @@ function message(entry, side=false) {
   if (entry.me) return `<div class="msg-user-wrap" data-row-gap="sent"><div class="bubble-row is-user">
     <div class="bubble-user-wrap"><div class="msg-user">${esc(entry.me)}</div><span class="bubble-tail-user"></span></div></div></div>`;
   const job = find(entry.id);
-  const link = job ? btn('open',`<span class="spine-ico">${icons.thread}</span><span class="spine-title">${esc(job.name)}</span>
+  const source=job && isMobileCase(job) ? roleName(job.role)+' · '+job.model : job?esc(job.name):'';
+  const link = job ? btn('open',`<span class="spine-ico">${icons.thread}</span><span class="spine-title">${source}</span>
     `, 'turn-spine', job.id) : '';
   return `<article class="msg-assistant${side?' td-assistant':''}" data-row-gap="turn-after-sent">${link}
     <div class="prose reply-prose"><div class="bubble-row is-ai"><div class="bubble-ai-box"><p>${esc(entry.text)}</p></div></div></div></article>`;
 }
 function suggestions() {
+  if (state.project==='mobile') return mobileLinks(state);
   const {variant,selected,revision}=work();
   const build=current('build');
   const scene=scenes[state.project];
@@ -207,7 +225,7 @@ function chat(bottom=false) {
   const nearEnd = stage.scrollHeight - stage.clientHeight - stage.scrollTop < 50;
   const oldTop = stage.scrollTop;
   $('messagesCol').innerHTML = `<time class="chat-date">${t(['今天','Today'])}</time>` +
-    stack().map(row => message(row)).join('') + preview(state.project,work()) +
+    stack().map(row => message(row)).join('') + (state.project==='mobile'?mobileCard(state):preview(state.project,work())) +
     '<div class="suggested-reply-chips">'+suggestions()+'</div>';
   stage.style.paddingBottom = ($('composerWrap').offsetHeight+32)+'px';
   stage.scrollTop = bottom || nearEnd ? stage.scrollHeight : oldTop;
@@ -234,8 +252,8 @@ function row(job) {
     ${btn('open',body,'task-row'+(canReview(job)?' has-leading-tick':' is-running-row')+(job.unread?' is-unread':''),id)}</div></li>`;
 }
 function list() {
-  const groups = {waiting:['需要你','Needs you'],running:['进行中','In progress'],draft:['草稿','Drafts'],completed:['已完成','Completed']};
-  let items = '';
+  const groups = {queued:['已分配','Assigned'],waiting:['需要你','Needs you'],running:['进行中','In progress'],draft:['草稿','Drafts'],completed:['已完成','Completed']};
+  let items = state.project==='mobile' && filter==='today'?badgeRow(state):'';
   for (const [s,label] of Object.entries(groups)) {
     if ((filter==='done' && s!=='completed') || (filter==='todo' && s==='completed')) continue;
     const jobs = state.tasks.filter(j=>belongs(j) && (j.draftOnly?'draft':j.state)===s);
@@ -254,17 +272,19 @@ function editor(job) {
 }
 const isStudy = job => job.id.endsWith('-study');
 function artifactTitle(job) {
+  if (isMobileCase(job)) return t(job.name);
   if (isStudy(job)) return t(job.name);
   if (job.id.endsWith('-design')) return t(['设计方向对比','Design comparison']);
   const scene=scenes[job.project];
   return t(['交互原型','Working prototype'])+' · '+(work().selected===null?t(['初稿','Draft']):t(scene.names[work().selected]));
 }
 function records() {
+  if (tab==='team') return wall(state);
   const library = tab==='artifacts';
   const header = `<header class="right-pane-subhead"><h2 class="right-pane-title">#${t(projects[state.project])} · ${t(tabs[tab])}</h2></header>`;
   const jobs=state.tasks.filter(j=>belongs(j) && !j.draftOnly);
   if (library) {
-    const files=jobs.filter(job=>job.state!=='running').map(job=>{
+    const files=jobs.filter(job=>!['running','queued'].includes(job.state)).map(job=>{
       const sample=!isStudy(job);
       const body=`<span class="art-icon ${sample?'is-prototype':'is-document'}">${sample?icons.artifacts:icons.library}</span>
         <span class="art-main"><span class="art-title">${artifactTitle(job)}</span><span class="art-sub">${esc(job.result)}</span></span>${glyph(job.agent)}`;
@@ -272,7 +292,7 @@ function records() {
     });
     return header+'<div class="right-artifacts-groups"><ul class="right-artifact-list">'+files.join('')+'</ul></div>';
   }
-  const groups=['waiting','running','completed'].map(s=>{
+  const groups=['waiting','running','queued','completed'].map(s=>{
     const rows=jobs.filter(job=>job.state===s).map(job=>btn('open',
       `<span class="tkn-status-col st-${s}">${s==='waiting'?icons.waiting:s==='running'?icons.working:icons.done}</span>
       <span class="tkn-main"><span class="tkn-ttl">${esc(job.name)}</span>
@@ -309,7 +329,7 @@ function renderPanel(reset=false) {
     }
   }
   if (job) {
-    $('summary').innerHTML = `<span class="td-head-status st-${job.state}">${statusText(job)} · ${agents[job.agent]}</span>`;
+    $('summary').innerHTML = `<span class="td-head-status st-${job.state}">${statusText(job)} · ${job.role?roleName(job.role)+' · ':''}${agents[job.agent]}</span>`;
     const body = pane.querySelector('.td-body');
     const bottom = reset || body.scrollHeight - body.clientHeight - body.scrollTop < 60;
     pane.querySelector('.td-thread').innerHTML = thread(job);
@@ -323,6 +343,7 @@ function renderPanel(reset=false) {
 
 function output(job) {
   if (job.draftOnly) return '';
+  if (isMobileCase(job)) return mobileOutput(state,job);
   if (isStudy(job)) return research(job.project);
   return preview(job.project, work(), job===current('build') && work().selected!==null);
 }
@@ -333,10 +354,11 @@ function thread(job) {
     return `<li class="duet-step-row ${cls}"><span class="duet-step-icon">${i<job.step?'✓':i===job.step?'◉':'○'}</span><span class="duet-step-text">${t(label)}</span></li>`;
   }).join('');
   const actions = canReview(job) ? btn('accept',t(job.state==='completed'?undo:review),'suggested-chip',job.id) : '';
-  const next = job===current('design') && !running ? suggestions() :
+  const next = isMobileCase(job)?'': job===current('design') && !running ? suggestions() :
     isStudy(job) ? btn('open',t(['看三版原型','Compare prototypes']),'suggested-chip',current('design').id) : '';
+  const replies=job.replies.at(-1)?.text===job.result?job.replies.slice(0,-1):job.replies;
   return `<time class="chat-date">${t(['今天','Today'])}</time>` +
-    message({me:job.name},true) + job.replies.map(m=>message(m,true)).join('') +
+    message({me:job.name},true) + replies.map(m=>message(m,true)).join('') +
     (steps?`<div class="duet-steps-wrap" data-row-gap="box"><div class="duet-steps-card"><ol class="duet-steps-list">${steps}</ol></div></div>`:'') +
     (running?'<div class="typing-bubble"><span></span><span></span><span></span></div>':message({text:job.result},true)+output(job))+
     `<div class="suggested-reply-chips">${next}${actions}</div>`;
@@ -367,6 +389,7 @@ function run(job) {
   },1300);
 }
 function reset() {
+  clearTimeout(state.work.mobile.timer);
   state.tasks.forEach(j=>clearInterval(j.timer));
   shell.removeAttribute('style');
   state=initial();
@@ -424,7 +447,7 @@ function acceptJob(id) {
   job.unread=false;
   const change=[(done?'已重新打开':'已验收')+'「'+job.name[0]+'」。',job.name[1] + (done?' · Reopened':' · Accepted')];
   stack().push({text:change});
-  if (!done && !isStudy(job) && work().revision && ['build','design'].every(role=>current(role).state==='completed')) {
+  if (!done && !isMobileCase(job) && !isStudy(job) && work().revision && ['build','design'].every(role=>current(role).state==='completed')) {
     stack().push({text:['设计和交互都验收了。定稿在资料库里，可以随时回来继续改。','Both design and interaction are approved. Revisit the prototype in the library anytime in this tab.']});
   }
   refresh(true);
@@ -446,6 +469,7 @@ function add(text,config,project=state.project) {
 }
 function submit(text,side) {
   const job=side && find(detail);
+  if (!side && state.project==='mobile' && !work().phase && /^(开工|开始|按这个分工开工|start|go)[！!。.]?$/i.test(text)) return launchMobile();
   const key=feedback(state.project,text);
   if (key && (!side || (job && !job.draftOnly && !isStudy(job)))) return applyDirection(key,text);
   if (job) {
@@ -491,9 +515,32 @@ function draftFields(form, config) {
     field.value = config[name];
   }
 }
-function popup(kind) {
+function launchMobile() {
+  const w=state.work.mobile;
+  if (w.phase) return;
+  if (mobile.matches) panel=rail=false;
+  detail=null; tab='sessions'; filter='today';
+  function advanceCase() {
+    advanceMobile(state);
+    if (state.project==='mobile') {
+      if (detail && isMobileCase(find(detail))) pane.querySelector('.quick-add-meta').innerHTML=taskModels(find(detail));
+      refresh(true);
+    }
+    else nav();
+    if (w.phase<5) w.timer=setTimeout(advanceCase,2200);
+  }
+  advanceCase();
+}
+function popup(kind,job) {
   let title,body;
-  if (kind==='everything') {
+  if (kind==='assign') {
+    title=roleName(job.role)+' · '+t(job.name);
+    body=`<p>${t(job.brief)}</p><form id="assignment">
+      <label>${t(providerLabel)}<select name="provider">${Object.entries(agents).map(([k,v])=>`<option value="${k}" ${job.agent===k?'selected':''}>${v}</option>`).join('')}</select></label>
+      <label>${t(modelLabel)}<select name="model"></select></label>
+      <label>${t(effortLabel)}<select name="effort"></select></label>
+      <button class="suggested-chip">${t(['确认分配','Assign'])}</button></form>`;
+  } else if (kind==='everything') {
     title=['全部任务','Everything'];
     body=Object.entries(projects).map(([key,label])=>
       '<h3 class="right-artifact-group-title">'+t(label)+'</h3>'+
@@ -517,12 +564,25 @@ function popup(kind) {
     body=Object.entries(projects).map(([k,v])=>btn('project',channelMark(k)+'#'+t(v),'choice',k)).join('');
   } else {
     title=demo;
-    body=`<p>${t(['在 Mira 试穿搭，在 Ari Desk 试进展视图。点选方案或输入「选第二版」，看设计与开发一起更新。其他任务仅存为本页草稿，刷新后清空。','Try Mira’s outfits or Ari Desk’s catch-up views. Pick a direction or type “Use B” to update design and development. Other tasks stay as drafts until reload.'])}</p>`+
+    body=`<p>${t(['在 Desk Mobile 试分工、联测和手机接手。这里不会发真实推送。在 Mira 试穿搭，在 Ari Desk 试进展视图。点选方案或输入「选第二版」，看设计与开发一起更新。其他任务仅存为本页草稿，刷新后清空。','Rehearse a mobile release without sending real alerts. Try Mira’s outfits or Ari Desk’s catch-up views. Pick a direction or type “Use B” to update design and development. Other tasks stay as drafts until reload.'])}</p>`+
       btn('language',i18n.lang==='zh'?'English':'中文','choice')+btn('reset',t(['重新体验','Restart demo']),'choice')+'<a class="choice" href="../">← ari.haus</a>';
   }
   dialog.innerHTML=`<header><strong>${t(title)}</strong>${icon('dismiss',closeLabel,'close')}</header>${body}`;
   dialog.setAttribute('aria-label',t(title));
   dialog.showModal();
+  if (kind==='assign') {
+    const form=$('assignment');
+    const {provider,model,effort}=form.elements;
+    draftFields(form,job);
+    provider.onchange=()=>draftFields(form,defaultModel(provider.value));
+    form.onsubmit=e=>{
+      e.preventDefault();
+      assign(state,job,{agent:provider.value,model:model.value,effort:effort.value});
+      dialog.close();
+      if (detail) pane.querySelector('.quick-add-meta').innerHTML=taskModels(find(detail));
+      refresh();
+    };
+  }
   if (kind==='new') {
     const form=$('createDraft');
     const {provider,project,model,effort}=form.elements;
@@ -546,6 +606,20 @@ function popup(kind) {
   }
 }
 const actions={
+  team:()=>showPane('team'), assign:id=>popup('assign',find(id)),
+  privacy:key=>{work().private=key==='hidden';chat(true)},
+  launch:launchMobile,
+  phone:key=>{
+    work().screen=key;
+    if (key==='note' || key==='swap') {
+      const note=key==='note';
+      const reply=note ? ['手机回复 · 首页先看造型便签。','From mobile · Open with the stylist’s note.'] :
+        ['手机回复 · 首页直接换装。','From mobile · Start with outfit swaps.'];
+      revise(state,note?'1':'0',reply,'mira').forEach(run);
+    }
+    refresh();
+  },
+  size:key=>{work().count=Number(key);refresh()},
   finish,revise:key=>applyDirection(key),accept:acceptJob,
   everything:()=>popup('everything'),
   rail:()=>{rail=!rail;if(mobile.matches)panel=false;layout()},
@@ -561,6 +635,15 @@ const actions={
   language:()=>i18n.set(i18n.lang==='zh'?'en':'zh'),reset,
 };
 document.addEventListener('click',e=>{
+  const tag=e.target.closest('[data-flip]');
+  if (tag) {
+    const id=tag.dataset.flip;
+    const back=!state.flips.has(id);
+    if (back) state.flips.add(id); else state.flips.delete(id);
+    tag.setAttribute('aria-pressed',back);
+    tag.setAttribute('aria-label',t(['翻转工牌','Flip badge'])+' · '+tag.querySelector(back?'.tag-back':'.sewn').innerText);
+    return;
+  }
   const control=e.target.closest('[data-proto]');
   if (control) {
     const {proto,key}=control.dataset;
@@ -611,7 +694,8 @@ new ResizeObserver(()=>{
 }).observe($('composerWrap'));
 function linkedScene() {
   const key=location.hash.slice(1);
-  if (key==='desk' || key==='mira') return select(key);
+  if (key==='team') return showPane('team');
+  if (Object.hasOwn(projects,key)) return select(key);
   if (!['steer','harvest'].includes(key)) return;
   select('mira');
   if (!work().revision) applyDirection('mix');

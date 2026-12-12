@@ -4,6 +4,7 @@ import {initial,revise,deliver,feedback,changeLook} from '../desk/simulation.js'
 
 test('combining directions sends one decision to design and implementation, never the other project',()=>{
   const s=initial();
+  s.project="mira";
   const untouched=structuredClone(s.work.desk);
   const jobs=revise(s,'mix');
   assert.deepEqual(jobs.map(j=>j.agent),['claude','codex']);
