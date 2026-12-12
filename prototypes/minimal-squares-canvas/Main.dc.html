@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>ari.haus 首页</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;background:#fff}
+a{color:#6e6e6e;text-decoration:none}
+a:hover{color:#111}
+.sq:hover{filter:brightness(0.96)}
+@media (max-width:560px){.row{grid-template-columns:minmax(0,1fr) !important;max-width:320px !important}}
+</style>
+</helmet>
+<div style="min-height: 100vh; box-sizing: border-box; padding: 16px; display: flex; align-items: center; justify-content: center; background: #ffffff; font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif">
+<nav class="row" aria-label="ari.haus" style="width: 100%; max-width: {{width}}px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: {{gap}}px">
+<a class="sq" href="#desk" style="position: relative; display: block; aspect-ratio: 1 / 1; background: {{fill}}; border-radius: {{radius}}px">
+<span style="position: absolute; left: 14px; bottom: 13px; font-size: 13px; line-height: 1">ari/desk</span>
+</a>
+<a class="sq" href="#design" style="position: relative; display: block; aspect-ratio: 1 / 1; background: {{fill}}; border-radius: {{radius}}px">
+<span style="position: absolute; left: 14px; bottom: 13px; font-size: 13px; line-height: 1">ari/design</span>
+</a>
+<a class="sq" href="#home" style="position: relative; display: block; aspect-ratio: 1 / 1; background: {{fill}}; border-radius: {{radius}}px">
+<span style="position: absolute; left: 14px; bottom: 13px; font-size: 13px; line-height: 1">ari/home</span>
+</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"fill":{"editor":"color","default":"#f2f2f2","options":["#f2f2f2","#eaeaea","#111111","#e8ecef"]},"gap":{"editor":"range","default":12,"min":0,"max":64,"step":1,"unit":"px"},"width":{"editor":"range","default":840,"min":480,"max":1200,"step":10,"unit":"px"},"radius":{"editor":"range","default":0,"min":0,"max":32,"step":1,"unit":"px"},"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+renderVals() {
+return {
+fill: this.props.fill ?? '#f2f2f2',
+gap: this.props.gap ?? 12,
+width: this.props.width ?? 840,
+radius: this.props.radius ?? 0
+};
+}
+}
+</script>
+</body>
+</html>

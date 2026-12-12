@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ari.haus 首页原型</title>
+<meta name="claude:search" content="一个品牌官网首页的可点原型：首屏只有三个大方块，分别是三款产品，每块里是一个会动的像素图形，下面是品牌介绍、原则和产品几段文字。右下角有切换布局和颜色用法的小面板。白底黑字、极简，纯白底、细线分隔、大号细体标题和等宽小字，像 teenage engineering 或 iA 那种产品系列官网。">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500&family=Geist+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0a0a);--card:light-dark(#f4f4f5,#151516);--ink:light-dark(#0a0a0a,#f2f2f2);--mut:light-dark(#8a8a8f,#7c7c82);--ln:light-dark(#e6e6e8,#232325);--desk:#ff4d14;--design:#2b4bff;--home:#f0b000}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.65 Geist,"PingFang SC","Hiragino Sans GB","Noto Sans SC",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.mono{font-family:"Geist Mono",ui-monospace,Menlo,monospace;font-size:13px}
+.band{padding-block:clamp(40px,7vw,120px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.wrap{max-width:1320px;margin:0 auto}
+header{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:22px max(4vw,16px);max-width:calc(1320px + 8vw);margin:0 auto}
+.mark{display:flex;align-items:center;gap:10px;font-weight:500;font-size:18px;letter-spacing:-.02em}
+.mark canvas{width:18px;height:18px}
+nav{display:flex;gap:28px;font-size:14px}nav a{color:var(--mut);transition:color .2s}nav a:hover{color:var(--ink)}
+#hero{padding-top:clamp(12px,3vw,40px)}
+.grid{display:grid;gap:clamp(8px,1vw,14px);grid-template-columns:repeat(3,minmax(0,1fr))}
+.big .grid{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+.big .sq:first-child{grid-row:span 2;aspect-ratio:auto}
+.sq{position:relative;background:var(--card);border-radius:6px;aspect-ratio:1/1;overflow:hidden;display:block;transition:background .3s}
+.sq.live:hover{background:light-dark(#eeeef0,#1b1b1d)}
+.sq:focus-visible{outline:1px solid var(--ink);outline-offset:4px}
+.sq canvas{position:absolute;inset:0;width:100%;height:100%}
+.lab{position:absolute;left:18px;right:18px;bottom:14px;display:flex;justify-content:space-between;align-items:baseline;font-size:14px}
+.lab b{font-weight:500;letter-spacing:-.01em}
+.lab .mono{color:var(--mut)}
+.sq.live .lab .mono{color:var(--ink)}
+.sq:not(.live){cursor:default}
+h2{font-size:clamp(34px,4.6vw,64px);line-height:1.02;font-weight:300;margin:0;letter-spacing:-.035em}
+.cols{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,4vw,72px);border-top:1px solid var(--ln);padding-top:24px}
+.cols>div{padding-top:6px}
+.lead p{margin:0 0 18px;max-width:34em;font-size:clamp(18px,1.6vw,22px);line-height:1.55;font-weight:300;letter-spacing:-.005em}
+.rows>div{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:24px;padding:18px 0;border-bottom:1px solid var(--ln)}
+.rows>div:first-child{padding-top:0}
+.rows h3{font-size:16px;margin:0;font-weight:500;letter-spacing:-.01em}
+.rows p{margin:0;color:var(--mut);font-size:15px}
+.dot{display:inline-block;width:8px;height:8px;margin-right:10px;vertical-align:2px;background:var(--ink)}
+.end{display:flex;justify-content:space-between;align-items:end;gap:20px;border-top:1px solid var(--ln);padding-top:20px}
+.word{font-size:clamp(88px,22vw,320px);line-height:.8;font-weight:300;letter-spacing:-.07em;margin:clamp(30px,6vw,80px) 0 0}
+.note{color:var(--mut);font-size:13px;margin:16px 0 0}
+#ctl{position:fixed;right:16px;bottom:16px;background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:10px 12px;display:grid;gap:6px;z-index:9;font-size:13px}
+#ctl .row{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+#ctl span{color:var(--mut);width:36px}
+#ctl button{font:inherit;font-size:13px;border:1px solid transparent;background:none;color:var(--mut);border-radius:6px;padding:0 10px;min-height:34px;cursor:pointer}
+#ctl button:hover{color:var(--ink)}
+#ctl button[aria-pressed=true]{color:var(--ink);border-color:var(--ln);background:var(--card)}
+#ctl button:focus-visible{outline:1px solid var(--ink);outline-offset:2px}
+@media(max-width:760px){.grid,.big .grid{grid-template-columns:minmax(0,1fr)}.big .sq:first-child{grid-row:auto;aspect-ratio:1/1}.cols,.rows>div{grid-template-columns:minmax(0,1fr)}.rows>div{gap:4px}nav{gap:16px}#ctl{left:16px;right:16px}}
+@media(prefers-reduced-motion:reduce){.sq{transition:none}}
+</style>
+</head>
+<body>
+<header>
+<a class="mark" href="#hero"><canvas id="logo" width="44" height="44" aria-hidden="true"></canvas>ari</a>
+<nav><a href="#about">关于</a><a href="#principles">原则</a><a href="#products">产品</a></nav>
+</header>
+
+<section class="band" id="hero">
+<div class="wrap grid" id="grid">
+<a class="sq live" href="#desk" id="sq-desk" data-k="desk" aria-label="进入 ari desk 预览"><canvas></canvas><div class="lab"><b>ari desk</b><span class="mono">预览 ↗</span></div></a>
+<div class="sq" id="sq-design" data-k="design" tabindex="0" aria-label="ari design"><canvas></canvas><div class="lab"><b>ari design</b><span class="mono"></span></div></div>
+<div class="sq" id="sq-home" data-k="home" tabindex="0" aria-label="ari home"><canvas></canvas><div class="lab"><b>ari home</b><span class="mono"></span></div></div>
+</div>
+</section>
+
+<section class="band" id="about">
+<div class="wrap cols">
+<h2>关于 ari</h2>
+<div class="lead">
+<p>ari 是一个做 AI 产品的品牌，现在有 ari desk、ari design 和 ari home 三款。</p>
+<p>ari 相信，AI 能做的事越多，人越需要看清它在做什么、做到了哪一步。所以 ari 的产品不去替人做更多，而是让人在 AI 身边保持清醒、放松和专注。</p>
+</div>
+</div>
+</section>
+
+<section class="band" id="principles">
+<div class="wrap cols">
+<h2>原则</h2>
+<div class="rows" id="prl"></div>
+</div>
+</section>
+
+<section class="band" id="products">
+<div class="wrap cols">
+<h2>产品</h2>
+<div class="rows" id="pdl"></div>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap">
+<div class="end"><span>ari.haus</span><span class="mono">品牌设计与预览</span></div>
+<p class="word">ari</p>
+<p class="note">这是原型，文字是草稿，正式文案在单独的 md 文件里。ari desk 的方块点了会跳到产品介绍，正式版接 ari.haus/desk。</p>
+</div>
+</section>
+
+<div id="ctl" role="group" aria-label="原型切换">
+<div class="row"><span>布局</span><button id="lay-row" aria-pressed="true">三格一排</button><button id="lay-big" aria-pressed="false">一大两小</button></div>
+<div class="row"><span>颜色</span><button id="col-each" aria-pressed="true">每款一色</button><button id="col-one" aria-pressed="false">只一处</button><button id="col-mono" aria-pressed="false">黑白</button></div>
+</div>
+
+<script>
+{
+const PR=[
+["注意力是一层，不是一个功能","产品不直接找人，只提交「这件事需要人」。共用的注意力层读人此刻的状态，再决定现在说、攒着说、换渠道，还是过期丢掉。"],
+["按谁拿着判断来分事","待办不推送，单子只在做完或卡住时找人，探索像看稿一样，在人有空时端上来。三种可以互相转换。"],
+["原话和理解分开存","人说的话按原文留着，AI 的理解单独记一份，永远分得清哪句是人说的。"],
+["agent 只能提议","布局、方向和定稿由人来改。agent 只能用系列已有的组件画界面，所以三款看起来始终是一个系列。"]];
+const PD=[
+["desk","ari desk","项目的工作台。几个角色分工，人看到的是勾掉的单子和「等你」的数量。现已开放预览。"],
+["design","ari design","亲手创作的画布，旁边是审美参考。AI 出两三版，人一句话改，一轮一轮推到定稿。"],
+["home","ari home","人自己的入口。今天的一件事、此刻的状态、专注计时，长期目标只用来排优先级。"]];
+document.getElementById("prl").innerHTML=PR.map(([h,p])=>`<div><h3>${h}</h3><p>${p}</p></div>`).join("");
+document.getElementById("pdl").innerHTML=PD.map(([k,h,p])=>`<div><h3><i class="dot" data-k="${k}"></i>${h}</h3><p>${p}</p></div>`).join("");
+
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+let mode="each";
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const inkC=()=>getComputedStyle(document.body).color;
+const accent=k=>{if(mode==="mono")return inkC();if(mode==="one")return k==="desk"?css("--desk"):inkC();return css("--"+k)};
+
+/* each square: a pixel drawing with a time param */
+const draw={
+desk(c,w,h,t,ink,ac){ // tickets: grid of cells, done ones ink, one waiting pulses
+  const n=7,pad=w*.16,s=(w-2*pad)/n,g=s*.18,top=(h-n*s)/2-h*.04;
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+    const i=y*n+x,done=((i*37)%11)<6,wait=i===24;
+    const px=pad+x*s+g/2,py=top+y*s+g/2,sz=s-g;
+    if(wait){const k=.55+.45*Math.sin(t*3);c.fillStyle=ac;c.globalAlpha=reduce?1:k;c.fillRect(px,py,sz,sz);c.globalAlpha=1}
+    else if(done){c.fillStyle=ink;c.fillRect(px,py,sz,sz)}
+    else{c.strokeStyle=ink;c.globalAlpha=.25;c.lineWidth=Math.max(1,w/400);c.strokeRect(px+.5,py+.5,sz-1,sz-1);c.globalAlpha=1}
+  }},
+design(c,w,h,t,ink,ac){ // halftone sphere, light moves
+  const cx=w/2,cy=h*.46,R=Math.min(w,h)*.32,st=R/9,lx=Math.cos(t*.6)*.6,ly=-.5;
+  for(let y=-R;y<=R;y+=st)for(let x=-R;x<=R;x+=st){
+    const d=Math.hypot(x,y);if(d>R)continue;
+    const nz=Math.sqrt(1-(d/R)**2),b=Math.max(0,(x/R)*lx+(y/R)*ly+nz*.7);
+    const r=st*.5*(1-b*.85);if(r<.4)continue;
+    c.fillStyle=(x/R)>-.2&&(y/R)<.3&&b<.5?ac:ink;c.beginPath();c.arc(cx+x,cy+y,r,0,7);c.fill()}
+  },
+home(c,w,h,t,ink,ac){ // today's one thing: a pixel sun rising over a horizon of dots
+  const s=w/22,hy=h*.62,cx=w/2,rise=reduce?0:Math.sin(t*.5)*s*.6;
+  for(let x=s;x<w-s/2;x+=s){c.fillStyle=ink;c.globalAlpha=.9;c.fillRect(x-s*.18,hy,s*.36,s*.36)}
+  c.globalAlpha=1;const R=w*.17;
+  for(let y=-R;y<=0;y+=s*.62)for(let x=-R;x<=R;x+=s*.62){if(Math.hypot(x,y)>R)continue;c.fillStyle=ac;c.fillRect(cx+x-s*.24,hy-s*.5+y+rise,s*.48,s*.48)}
+  for(let i=0;i<3;i++){c.fillStyle=ink;c.globalAlpha=.35;c.fillRect(cx-w*.06*(3-i),hy+s*(1.4+i*1.1),w*.12*(3-i),s*.3)}
+  c.globalAlpha=1}
+};
+const sqs=[...document.querySelectorAll(".sq")];
+const state=new Map(sqs.map(e=>[e,{t:0,hot:false}]));
+function paint(e){
+  const cv=e.querySelector("canvas"),r=cv.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2);
+  if(!r.width)return;
+  if(cv.width!==Math.round(r.width*dpr)){cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr)}
+  const c=cv.getContext("2d");c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,r.width,r.height);
+  draw[e.dataset.k](c,r.width,r.height*.92,state.get(e).t,inkC(),accent(e.dataset.k));
+}
+function paintAll(){sqs.forEach(paint);paintLogo();document.querySelectorAll(".dot").forEach(d=>d.style.background=accent(d.dataset.k))}
+function paintLogo(){const cv=document.getElementById("logo"),c=cv.getContext("2d");c.clearRect(0,0,44,44);
+  [["desk",0,0],["design",24,0],["home",0,24]].forEach(([k,x,y])=>{c.fillStyle=accent(k);c.fillRect(x,y,19,19)});c.fillStyle=inkC();c.fillRect(24,24,19,19)}
+let last=0;
+function loop(now){const dt=Math.min(.05,(now-last)/1000||0);last=now;
+  sqs.forEach(e=>{const s=state.get(e);s.t+=dt*(s.hot?2.2:.6);paint(e)});requestAnimationFrame(loop)}
+sqs.forEach(e=>{["pointerenter","focus"].forEach(v=>e.addEventListener(v,()=>state.get(e).hot=true));["pointerleave","blur"].forEach(v=>e.addEventListener(v,()=>state.get(e).hot=false))});
+const ro=new ResizeObserver(()=>paintAll());sqs.forEach(e=>ro.observe(e));
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",paintAll);
+new MutationObserver(paintAll).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+if(reduce)paintAll();else requestAnimationFrame(loop);
+
+const set=(ids,on)=>ids.forEach(id=>document.getElementById(id).setAttribute("aria-pressed",String(id===on)));
+const hero=document.getElementById("hero");
+document.getElementById("lay-row").onclick=()=>{hero.classList.remove("big");set(["lay-row","lay-big"],"lay-row");requestAnimationFrame(paintAll)};
+document.getElementById("lay-big").onclick=()=>{hero.classList.add("big");set(["lay-row","lay-big"],"lay-big");requestAnimationFrame(paintAll)};
+[["col-each","each"],["col-one","one"],["col-mono","mono"]].forEach(([id,m])=>document.getElementById(id).onclick=()=>{mode=m;set(["col-each","col-one","col-mono"],id);paintAll()});
+document.getElementById("sq-desk").addEventListener("click",ev=>{ev.preventDefault();document.getElementById("products").scrollIntoView({behavior:reduce?"auto":"smooth"})});
+}
+</script>
+</body>
+</html>
