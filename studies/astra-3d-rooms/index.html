@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ari.haus · 三间房</title>
+<link rel="stylesheet" href="style.css">
+<canvas aria-label="三间房的建筑剖面，点击家具进入房间，点击地面召唤 Ari"></canvas>
+<header>
+  <div class="brand"><svg viewBox="0 0 36 36"><path d="M4 30V15L18 4l14 11v15H4ZM12 30v-9a6 6 0 0 1 12 0v9"/><path d="M16 22v2m4-2v2"/></svg>ari.haus</div>
+  <div id="time" role="group" aria-label="环境光">
+    <button aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M2 17h20M5 21h14M12 3v4M4 7l3 3m13-3-3 3M6 17a6 6 0 1 1 12 0"/></svg>晨光</button>
+    <button><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg>午后</button>
+    <button><svg viewBox="0 0 24 24"><path d="M21 15A10 10 0 0 1 9 3a9.4 9.4 0 1 0 12 12Z"/></svg>夜灯</button>
+  </div>
+</header>
+<nav aria-label="选择房间"></nav>
+<aside hidden aria-live="polite">
+  <button id="back">←　全景</button>
+  <h1></h1><strong></strong><p></p>
+  <a href="../../desk/">进入 Ari Desk 沙盒　↗</a>
+</aside>
+<footer>点房间走近看看　 · 　点地板叫 Ari 过来　 · 　轻点 Ari 摸摸头</footer>
+<script src="vendor/three.min.js"></script>
+<script src="life.js"></script>
+<script src="pavilion.js"></script>
+<script src="app.js"></script>
+</html>

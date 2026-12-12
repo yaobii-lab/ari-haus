@@ -1,0 +1,38 @@
+*{box-sizing:border-box}
+body{margin:0;color:#39392f;background:#f4efe5;font:14px system-ui,sans-serif;transition:color .6s}
+body.night{color:#fff2d8;background-image:linear-gradient(#151b28,#1e2638);background-attachment:fixed}
+body.night #time{background:#11192588;border-color:#f5dfbb45}
+nav{position:absolute;left:0;right:0}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:manipulation}
+header,.brand,#time,button{display:flex;align-items:center}
+header{position:absolute;inset:5vh 5vw auto;justify-content:space-between}
+.brand{font:bold 30px Georgia;letter-spacing:-1.6px;gap:10px}
+svg{width:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.brand svg{width:35px;stroke-width:2}
+button,a{color:inherit;cursor:pointer;background:none;border:0;padding:0;font:inherit;gap:7px}
+#time{border:1px solid #887c6544;padding:4px;border-radius:32px;background:#fff5}
+#time button{padding:9px 17px;border-radius:24px;font-size:13px}
+#time button[aria-pressed=true],#time button:hover{color:#453829;background:#fffaf1;box-shadow:0 2px 6px #43351b15}
+nav button{position:absolute;top:0;transform:translateX(-50%);font:23px Georgia;white-space:nowrap;gap:12px;padding:14px 0}
+nav button:before{content:attr(data-id);font:11px monospace;opacity:.65}
+nav button:after{content:'↗';font:15px system-ui;transition:transform .25s}
+nav button:hover:after{transform:translate(3px,-3px)}
+aside{position:absolute;right:5%;top:50%;transform:translateY(-50%);width:29%;max-width:430px;padding:clamp(22px,3vw,50px);background:#fffaf0ed;border-radius:6px;color:#39392f;box-shadow:0 16px 60px #59371910;animation:appear .5s}
+@keyframes appear{from{opacity:0;translate:12px}}
+h1{font:clamp(30px,3.4vw,58px) Georgia;letter-spacing:-.04em;margin:.8em 0 .5em}
+strong{font-size:17px}
+p{line-height:1.9;margin:8px 0 0;color:#696351}
+a:not([hidden]){display:inline-block;margin-top:24px;background:#35473b;color:white;padding:12px 20px;border-radius:4px;text-decoration:none}
+footer{position:absolute;bottom:5vh;text-align:center;width:100%;opacity:.72;font-size:13px;pointer-events:none}
+[hidden]{display:none}
+@media(max-width:760px),(max-aspect-ratio:1/1){
+.brand{font-size:21px;gap:5px}.brand svg{width:24px}
+#time button{padding:8px;font-size:12px;gap:3px}
+#time svg{width:14px}
+nav button{font-size:clamp(14px,3.7vw,22px);gap:4px}
+nav button:before{display:none}nav button:after{font-size:11px}
+aside{top:auto;bottom:4%;transform:none;width:90%;max-width:none;padding:20px}
+h1{margin:0 0 10px}#back{float:right}a:not([hidden]){margin-top:12px}
+footer{font-size:11px}body.focus footer{display:none}
+}
+@media(max-height:510px){footer{display:none}header{top:2vh}aside{padding:16px;font-size:12px}h1{margin:8px 0}}
