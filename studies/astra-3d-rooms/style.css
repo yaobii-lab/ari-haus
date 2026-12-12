@@ -1,6 +1,8 @@
 *{box-sizing:border-box}
 body{margin:0;color:#39392f;background:#f4efe5;font:14px system-ui,sans-serif;transition:color .6s}
-body.night{color:#fff2d8}
+body.night{color:#fff2d8;background-image:linear-gradient(#151b28,#1e2638);background-attachment:fixed}
+body.night #time{background:#11192588;border-color:#f5dfbb45}
+nav{position:absolute;left:0;right:0}
 canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:manipulation}
 header,.brand,#time,button{display:flex;align-items:center}
 header{position:absolute;inset:5vh 5vw auto;justify-content:space-between}
@@ -11,7 +13,7 @@ button,a{color:inherit;cursor:pointer;background:none;border:0;padding:0;font:in
 #time{border:1px solid #887c6544;padding:4px;border-radius:32px;background:#fff5}
 #time button{padding:9px 17px;border-radius:24px;font-size:13px}
 #time button[aria-pressed=true],#time button:hover{color:#453829;background:#fffaf1;box-shadow:0 2px 6px #43351b15}
-nav button{position:absolute;transform:translateX(-50%);font:23px Georgia;white-space:nowrap;gap:12px;padding:14px 0}
+nav button{position:absolute;top:0;transform:translateX(-50%);font:23px Georgia;white-space:nowrap;gap:12px;padding:14px 0}
 nav button:before{content:attr(data-id);font:11px monospace;opacity:.65}
 nav button:after{content:'↗';font:15px system-ui;transition:transform .25s}
 nav button:hover:after{transform:translate(3px,-3px)}

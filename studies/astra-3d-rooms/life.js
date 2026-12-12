@@ -7,11 +7,11 @@ const Life = (() => {
   const modes = [
     ['晨光',0xf4efe5,0xffebc4,3.3,1.8,-5,8],
     ['午后',0xf1dfcb,0xffc588,3.8,1.45,6,5],
-    ['夜灯',0x262d40,0xa8bfff,.55,.53,-4,10]
+    ['夜灯',0x151b28,0xa8c9ff,.72,.36,-4,10]
   ]
   const clamp = (x,a,b)=>Math.max(a,Math.min(b,x))
   function create(){
-    return {x:-6.45,z:.7,phase:'rest',room:null,mode:0,elapsed:0,
+    return {x:-6.45,z:.7,phase:'rest',room:null,mode:0,
       lights:[0,0,0],lit:null,route:[],idle:0,pet:0,step:0}
   }
   function walk(s,i,x,z,focus=false){
@@ -32,9 +32,11 @@ const Life = (() => {
     if(i!==null) walk(s,i,rooms[i].x+.65,.65,true)
     else { s.route=[]; s.phase='rest'; s.idle=0 }
   }
-  function mode(s,i){ s.mode=i; s.elapsed=0 }
+  function mode(s,i){
+    s.mode=i
+    s.lights=rooms.map((_,j)=>Number(i===2 || s.lit===j))
+  }
   function tick(s,dt){
-    s.elapsed+=dt
     s.pet=Math.max(0,s.pet-dt)
     if(s.route.length){
       const [x,z]=s.route[0], dx=x-s.x,dz=z-s.z,d=Math.hypot(dx,dz)
@@ -54,7 +56,7 @@ const Life = (() => {
       s.phase='stroll'
     }
     s.lights.forEach((v,i)=>{
-      const on=s.lit===i || (s.mode===2 && s.elapsed>i*.45)
+      const on=s.lit===i || s.mode===2
       s.lights[i]+=((on?1:0)-v)*(1-Math.exp(-dt*6))
     })
   }

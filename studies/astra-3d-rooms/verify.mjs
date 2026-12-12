@@ -63,19 +63,37 @@ for(const i of [2,0,1]){
 }
 Life.select(s,null)
 advance(100)
-Life.mode(s,2)
-advance(24)
-assert(s.lights[0]>.85 && s.lights[1]<.01)
-advance(24)
-assert(s.lights[1]>.85 && s.lights[2]<.01)
-advance(90)
-assert(s.lights.every(x=>x>.99))
-for(const i of [2,1,0]){
+// A night switch must present the finished lighting even before a second frame.
+assert.equal(model.ari.scale.x,1.2)
+assert.equal(Life.modes[2][1],0x151b28)
+assert.match(read('style.css'),/linear-gradient\(#151b28,#1e2638\)/)
+assert.match(read('style.css'),/nav button\{position:absolute;top:0;/)
+assert(!read('app.js').includes('el.style.top'))
+const textures=new Set()
+scene.traverse(o=>{
+  if(o.material?.roughnessMap?.isCanvasTexture) textures.add(o.material.roughnessMap)
+})
+assert.equal(textures.size,3)
+for(const i of [2,1,0,2]){
   Life.mode(s,i)
-  advance(90)
+  const night=i===2
+  assert(s.lights.every(value=>value===Number(night)))
   const [,,,power,,x,y]=Life.modes[i]
   model.sunlight(x,y,power,new T.Color())
   model.animate(s,1,{x:1,y:0})
-  assert(model.lamps.every(l=>i===2?l.light.intensity>2.9:l.light.intensity<.01))
+  assert(model.lamps.every(l=>night?l.light.intensity>4:l.light.intensity===0))
+  assert(model.lamps.every(l=>[l.pool,l.wall,l.bloom].every(o=>(o.material.opacity>0)===night)))
+  assert(model.stars.every(o=>o.visible===night))
+  assert.equal(model.picture.intensity>0,night)
+  assert.equal(model.screen.emissiveIntensity>0,night)
+  assert.equal(model.spark.material.opacity>0,night)
+  assert.equal(model.rim.intensity>1,night)
+  advance(90)
+  assert(s.lights.every(value=>value===Number(night)))
 }
-console.log('OK: room coordinates, picking, routes, pet, idle, arrival lights, three sun modes and night sequence')
+Life.select(s,0)
+advance(180)
+assert(s.lights.every(value=>value===1))
+Life.mode(s,0)
+assert.equal(s.lights.join(),'1,0,0')
+console.log('OK: picking, routes, pet, three modes, simultaneous lamps, pools, stars, screen, easel, Ari, textured surfaces and label baseline')

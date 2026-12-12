@@ -1,5 +1,5 @@
 function pavilion(T,scene){
-  const plaster=0xefe5d2, oak=0xc59261, pale=0xe2bb8a, ink=0x39433c, paper=0xfff3d9,
+  const oak=0xc59261, pale=0xe2bb8a, ink=0x39433c, paper=0xfff3d9,
     brass=0xb88748, rust=0xc56442, sage=0x75946b, blue=0x527287
   const metal=new T.MeshStandardMaterial({color:0xc4c8c4,roughness:.39,metalness:.55})
   const materials=new Map(), geometries=new Map()
@@ -61,7 +61,28 @@ function pavilion(T,scene){
     o.userData.ignore=true
     return o
   }
-  const lamps=[],skies=[],beams=[],signals=[],steam=[]
+  function halo(p,x,y,z,w,h,color){
+    const m=new T.SpriteMaterial({map:texture,color,transparent:true,opacity:0,
+      depthWrite:false,blending:T.AdditiveBlending,toneMapped:false})
+    const sprite=add(p,new T.Sprite(m),x,y,z)
+    sprite.scale.set(w,h,1)
+    sprite.userData.ignore=true
+    return sprite
+  }
+  const lamps=[],skies=[],beams=[],signals=[],steam=[],stars=[]
+  function nightWindow(p,i){
+    const sky=group(p,-.97,2,-2.304)
+    stars.push(sky)
+    const random=seeded(309+i)
+    const starlight=new T.MeshBasicMaterial({color:0xccdeff,toneMapped:false})
+    for(let j=0;j<9;j++){
+      const r=.009+random()*.01
+      oval(sky,starlight,(random()-.5)*1.92,random()*2.1-1,0,r,r,.005)
+    }
+    const moon=halo(sky,.48,.73,0,1.48,1.48,0x80acff)
+    moon.material.opacity=i===1?.44:.17
+    if(i===1) oval(sky,starlight,.48,.73,.01,.112,.112,.006)
+  }
   function lamp(p,x,y,z){
     const root=group(p,x,y,z)
     cylinder(root,ink,0,.03,0,.17,.055)
@@ -70,10 +91,17 @@ function pavilion(T,scene){
     const shade=new T.MeshStandardMaterial({color:paper,emissive:0xffc477})
     cylinder(root,shade,.2,.52,0,.102,.235,.226)
     cylinder(root,brass,.2,.65,0,.07,.045)
-    const light=add(root,new T.PointLight(0xffb664,0,4,1.7),.2,.32,.04)
+    const light=add(root,new T.PointLight(0xffad54,0,3.75,1.65),.2,.35,.085)
+    const bloom=halo(root,.2,.45,.055,1.35,1.24,0xffae48)
+    // Warm bounce below the front edge, leaving the corners in cool shadow.
+    const pool=wash(p,Life.clamp(x+.38,-.91,.91),.021,.33,3.08,2.62,0,0xffa344)
+    pool.material.blending=T.AdditiveBlending
+    const wall=wash(p,1.23,1.71,-2.126,2.25,3.38,0,0xff9c40)
+    wall.rotation.x=0
+    wall.material.blending=T.AdditiveBlending
     const glow=wash(root,.2,0,.05,1.25,.85,0,0xffbf66)
     glow.material.blending=T.AdditiveBlending
-    lamps.push({shade,light,glow})
+    lamps.push({shade,light,glow,bloom,pool,wall})
   }
   function plant(p,x,y,z,size){
     const g=group(p,x,y,z)
@@ -99,11 +127,35 @@ function pavilion(T,scene){
     }
   }
   // Grain runs along the length of each board, in local coordinates.
-  const grain=document.createElement('canvas')
-  grain.width=512; grain.height=128
+  function seeded(seed){
+    return ()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+  }
+  function surface(width,height,seed){
+    const canvas=document.createElement('canvas')
+    canvas.width=width
+    canvas.height=height
+    const c=canvas.getContext('2d'),random=seeded(seed)
+    c.fillStyle='#fffcf6'
+    c.fillRect(0,0,width,height)
+    for(let j=0;j<width*height*.4;j++){
+      c.fillStyle=j%3?'#473b2710':'#fffdf784'
+      c.fillRect(Math.floor(random()*width),Math.floor(random()*height),j%9?1:3,1)
+    }
+    const map=new T.CanvasTexture(canvas)
+    map.colorSpace=T.SRGBColorSpace
+    return map
+  }
+  const linen=surface(256,256,21)
+  const plaster=new T.MeshStandardMaterial({color:0xefe5d2,map:linen,
+    roughnessMap:linen,roughness:.94,bumpMap:linen,bumpScale:.014})
+  const baseMap=linen.clone()
+  baseMap.wrapS=T.RepeatWrapping
+  baseMap.repeat.set(5,1)
+  const base=plaster.clone()
+  base.map=base.bumpMap=base.roughnessMap=baseMap
+  const grainMap=surface(512,128,76)
+  const grain=grainMap.image
   const brush=grain.getContext('2d')
-  brush.fillStyle='#fffefa'
-  brush.fillRect(0,0,512,128)
   for(let n=0;n<124;n++){
     brush.fillStyle=n%3?'#94653a1a':'#8f54251c'
     for(let x=0;x<512;x+=2){
@@ -111,10 +163,8 @@ function pavilion(T,scene){
       brush.fillRect(x,y,2,.3+.25*Math.sin(n+x*.033))
     }
   }
-  const grainMap=new T.CanvasTexture(grain)
-  grainMap.colorSpace=T.SRGBColorSpace
   const boards=[0xe6c297,0xe9c79b,0xdfb689,0xe6bf90].map(color=>
-    new T.MeshStandardMaterial({color,map:grainMap,roughness:.68}))
+    new T.MeshStandardMaterial({color,map:grainMap,roughnessMap:grainMap,roughness:.73,bumpMap:grainMap,bumpScale:.009}))
   const veil=document.createElement('canvas')
   veil.width=veil.height=128
   const paint=veil.getContext('2d')
@@ -131,7 +181,8 @@ function pavilion(T,scene){
     box(root,plaster,1.29,1.75,-2.23,2.42,3.5,.19)
     box(root,plaster,-.97,.42,-2.23,2.1,.84,.19)
     box(root,plaster,-.97,3.35,-2.23,2.1,.3,.19)
-    const sky=new T.MeshBasicMaterial({color:0xfff4d8})
+    const sky=new T.MeshBasicMaterial({color:0xfff4d8,toneMapped:false})
+    nightWindow(root,i)
     skies.push(sky)
     box(root,sky,-.97,2,-2.34,2.2,2.5,.025,0)
     for(const x of [-2.02,-.97,.08]) box(root,pale,x,2,-2.18,.075,2.4,.14,.01)
@@ -175,7 +226,7 @@ function pavilion(T,scene){
       wash(p,u,0,v,.43,.4,.63)
     }
   }
-  box(scene,plaster,0,-.31,0,15.24,.32,4.96,.105)
+  box(scene,base,0,-.31,0,15.24,.32,4.96,.105)
   box(scene,oak,0,-.49,0,14.95,.11,4.68,.048)
   wash(scene,0,-.58,.06,22,7.8,.47)
   for(let x=-6;x<=6;x+=2) wash(scene,x,-.56,.12,5.6,5.94,.54)
@@ -209,7 +260,9 @@ function pavilion(T,scene){
   box(desk,metal,-.19,1.14,-1.32,.75,.078,.48)
   box(desk,metal,-.19,1.42,-1.38,.19,.58,.11)
   box(desk,ink,-.19,1.91,-1.35,1.88,1.09,.13,.06)
-  box(desk,0x253838,-.19,1.91,-1.276,1.76,.969,.02)
+  const screen=new T.MeshStandardMaterial({color:0x253838,emissive:0x6ccbb4,emissiveIntensity:0})
+  const phosphor=halo(desk,-.19,1.91,-1.222,2.43,1.42,0x85ebce)
+  box(desk,screen,-.19,1.91,-1.276,1.76,.969,.02)
   for(let i=0;i<4;i++){
     box(desk,[sage,0xafd6ba,pale,paper][i],-.77+i*.377,1.86,-1.255,.255,.25+i*.11,.015)
   }
@@ -244,6 +297,30 @@ function pavilion(T,scene){
   box(frame,blue,-.31,1.48,.207,.63,.66,.018)
   cylinder(frame,blue,-.31,1.8,.207,.315,.019).rotation.x=Math.PI/2
   box(frame,0xe7b464,.33,1.38,.222,.597,.456,.015)
+  // A hooded picture light aimed down the canvas.
+  rod(frame,brass,[0,2.94,0],[0,2.94,.66],.032)
+  box(frame,ink,0,2.94,.64,.94,.126,.213,.045)
+  const strip=new T.MeshStandardMaterial({color:paper,emissive:0xffc06b})
+  box(frame,strip,0,2.875,.64,.825,.045,.158)
+  const picture=add(frame,new T.PointLight(0xffc071,0,2.43,1.55),0,2.74,.73)
+  // The bundled renderer has no SpotLight. Shape the lamp spill on the painting.
+  const cone=document.createElement('canvas')
+  cone.width=cone.height=128
+  const pen=cone.getContext('2d')
+  for(let row=0;row<128;row++){
+    const u=row/128
+    const radius=25+39*u
+    for(let col=0;col<128;col++){
+      const falloff=Math.max(0,1-((col-64)/radius)**2)
+      pen.fillStyle='rgba(255,255,255,'+falloff*(1-u)**1.45+')'
+      pen.fillRect(col,row,1,1)
+    }
+  }
+  const spill=mesh(frame,new T.PlaneGeometry(1.76,1.78),new T.MeshBasicMaterial({
+    map:new T.CanvasTexture(cone),transparent:true,depthWrite:false,color:0xffc274,
+    blending:T.AdditiveBlending,opacity:0}),0,1.85,.237)
+  spill.userData.ignore=true
+  const lens=halo(frame,0,2.85,.68,1.48,.51,0xffbf68)
   table(studio,1.23,-.96,1.87,pale)
   lamp(studio,1.62,1.1,-1.23)
   cylinder(studio,rust,.76,1.35,-.81,.145,.51,.24)
@@ -265,10 +342,15 @@ function pavilion(T,scene){
 
   const ari=group(scene,0,0,0),body=group(ari,0,0,0),face=group(body,0,.55,0)
   ari.userData.ari=true
-  const shadow=wash(scene,0,.027,0,1.09,.69,.59)
+  ari.scale.setScalar(1.2)
+  const fur=new T.MeshStandardMaterial({color:0xfff6de,emissive:0xffd799,roughness:.84})
+  const rim=add(body,new T.PointLight(0xffdc8f,0,1.12,1.6),-.22,.87,-.46)
+  const spark=halo(face,.07,.503,.09,.69,.64,0xffda60)
+  const bud=new T.MeshStandardMaterial({color:sage,emissive:0xd4d953})
+  const shadow=wash(scene,0,.027,0,1.31,.83,.59)
   const eyes=[]
   const feet=[-1,1].map(s=>{
-    oval(body,paper,.331*s,.347,0,.094,.157,.102).rotation.z=s*.28
+    oval(body,fur,.331*s,.347,0,.094,.157,.102).rotation.z=s*.28
     const eye=group(face,.127*s,.042,.318)
     oval(eye,ink,0,0,0,.038,.067,.036)
     oval(eye,0xffffff,-.008,.025,.032,.011)
@@ -276,10 +358,10 @@ function pavilion(T,scene){
     oval(face,0xf2a284,.205*s,-.022,.277,.055,.028,.028)
     return oval(body,oak,s*.153,.087,.068,.119,.083,.168)
   })
-  oval(body,paper,0,.333,0,.32,.298,.266)
-  oval(face,0xfff6de,0,0,0,.39,.364,.34)
+  oval(body,fur,0,.333,0,.32,.298,.266)
+  oval(face,fur,0,0,0,.39,.364,.34)
   rod(face,0x526b41,[0,.32,0],[.036,.512,0],.021)
-  oval(face,sage,.124,.536,0,.149,.056,.076).rotation.z=.38
+  oval(face,bud,.124,.536,0,.149,.056,.076).rotation.z=.38
   oval(face,0x92b660,-.067,.477,0,.117,.052,.066).rotation.z=-.41
   const sparks=[-1,1].map(s=>{
     const star=group(body,s*.44,.99,0)
@@ -311,12 +393,27 @@ function pavilion(T,scene){
       o.position.x=1.25+.047*Math.sin(u*6)
       o.material.opacity=.46*Math.sin(Math.PI*u)
     })
-    lamps.forEach(({light,shade,glow},i)=>{
-      light.intensity=3*s.lights[i]
+    const night=Number(s.mode===2)
+    stars.forEach(sky=>sky.visible=!!night)
+    rim.intensity=.27+.75*night
+    fur.emissiveIntensity=.025+.21*night
+    spark.material.opacity=night*(.39+.05*Math.sin(2*t))
+    bud.emissiveIntensity=.42*night
+    screen.emissiveIntensity=.39*night
+    phosphor.material.opacity=.13*night
+    spill.material.opacity=.28*s.lights[2]
+    picture.intensity=1.56*s.lights[2]
+    strip.emissiveIntensity=2.1*s.lights[2]
+    lens.material.opacity=.4*s.lights[2]
+    lamps.forEach(({light,shade,glow,bloom,pool,wall},i)=>{
+      light.intensity=(3+1.55*night)*s.lights[i]
+      pool.material.opacity=.32*night
+      wall.material.opacity=.22*night
+      bloom.material.opacity=(.15+.25*night)*s.lights[i]
       shade.emissiveIntensity=1.6*s.lights[i]
       glow.material.opacity=.52*s.lights[i]
     })
-    signals.forEach((m,i)=>m.emissiveIntensity=.24+.88*s.lights[1+i])
+    signals.forEach((m,i)=>m.emissiveIntensity=.24+.88*s.lights[1])
   }
   function sunlight(x,y,brightness,sky){
     skies.forEach(m=>m.color.copy(sky))
@@ -330,5 +427,5 @@ function pavilion(T,scene){
       ray.material.opacity=brightness*.038
     }
   }
-  return {animate,sunlight,ari,lamps}
+  return {animate,sunlight,ari,lamps,stars,rim,screen,picture,spark}
 }

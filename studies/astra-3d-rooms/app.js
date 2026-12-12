@@ -46,6 +46,7 @@ function start(){
   window.addEventListener('keydown',e=>{ if(e.key==='Escape') focus(null) })
   buttons.forEach((el,i)=>el.onclick=()=>{
     Life.mode(s,i)
+    shadowTime=-1
     document.body.classList.toggle('night',i===2)
     buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)))
   })
@@ -77,7 +78,7 @@ function start(){
     } else focus(i)
   })
   let w,h,viewWidth,cx,cy,prev,shadowTime=-1
-  const background=new T.Color(),windowColor=new T.Color(),dest=new T.Color()
+  const windowColor=new T.Color(),dest=new T.Color()
   const mix=(a,b,k)=>a+(b-a)*k
   function frame(ms){
     const dt=Math.min(.08,(ms-(prev??ms))/1000),t=ms/1000
@@ -102,24 +103,29 @@ function start(){
     camera.lookAt(cx,cy,0)
     camera.updateProjectionMatrix()
     camera.updateMatrixWorld()
-    if(overview) labels.forEach((el,i)=>{
-      const pt=new T.Vector3(Life.rooms[i].x,-.57,2.47).project(camera)
-      el.style.left=(1+pt.x)*w/2+'px'
-      el.style.top=Math.min(h-51,(1-pt.y)*h/2+Math.min(22,h*.02))+'px'
-    })
+    if(overview){
+      // Keep one baseline below the lowest corner of the plinth.
+      const edge=new T.Vector3(7.62,-.57,2.48).project(camera)
+      nav.style.top=Math.min(h-51,h*.95-63,(1-edge.y)*h/2+Math.min(16,h*.014))+'px'
+      labels.forEach((el,i)=>{
+        const pt=new T.Vector3(Life.rooms[i].x,-.57,2.47).project(camera)
+        el.style.left=(1+pt.x)*w/2+'px'
+      })
+    }
     const [,bg,tint,power,ambient,sx,sy]=Life.modes[s.mode]
-    const f=shadowTime<0?1:1-Math.exp(-dt*4)
-    background.lerp(dest.set(bg),f)
-    document.body.style.backgroundColor=background.getStyle()
-    windowColor.lerp(dest.set([0xfff6d9,0xffdbb6,0x425a7c][s.mode]),f)
+    const night=s.mode===2
+    const f=night||shadowTime<0?1:1-Math.exp(-dt*4)
+    document.body.style.backgroundColor=dest.set(bg).getStyle()
+    windowColor.lerp(dest.set([0xfff6d9,0xffdbb6,0x1e2d4b][s.mode]),f)
     sun.color.lerp(dest.set(tint),f)
     sun.position.lerp(new T.Vector3(sx,sy,-9),f)
     sun.intensity=mix(sun.intensity,power,f)
     sky.intensity=mix(sky.intensity,ambient,f)
-    sky.color.lerp(dest.set(s.mode===2?0x859eca:0xfffaff),f)
-    scene.environmentIntensity=mix(scene.environmentIntensity,s.mode===2?.12:.52,f)
+    sky.color.lerp(dest.set(night?0x93b7ff:0xfffaff),f)
+    sky.groundColor.lerp(dest.set(night?0x735f60:0xf9c798),f)
+    scene.environmentIntensity=mix(scene.environmentIntensity,night?.075:.52,f)
     model.sunlight(sun.position.x,sun.position.y,sun.intensity,windowColor)
-    const head=new T.Vector3(s.x,.6,s.z).project(camera)
+    const head=new T.Vector3(s.x,.72,s.z).project(camera)
     gaze.lerp(new T.Vector2(Life.clamp((pointer.x-head.x)*2,-1,1),Life.clamp((pointer.y-head.y)*2,-1,1)),k)
     model.animate(s,t,gaze)
     if(t-shadowTime>1/24){
